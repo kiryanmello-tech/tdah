@@ -195,6 +195,11 @@
     const responseOutput = document.getElementById("response-output");
     const statusNode = document.getElementById("status");
 
+    function getDefaultApiBase() {
+      const isLocalStaticPreview = ["127.0.0.1", "localhost"].includes(window.location.hostname) && window.location.port && window.location.port !== "8000";
+      return isLocalStaticPreview ? "http://127.0.0.1:8000" : window.location.origin;
+    }
+
     function getApiBase() {
       return apiBaseInput.value.trim().replace(/\/$/, "");
     }
@@ -279,6 +284,7 @@
       }
     });
 
+    apiBaseInput.value = getDefaultApiBase();
     setExamplePayload();
   </script>
 </body>
