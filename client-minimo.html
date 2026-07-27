@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cliente Minimo - API TDAH / Autismo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --panel: #181c23;
+      --panel-2: #202631;
+      --border: #2c3442;
+      --text: #edf1f7;
+      --muted: #9ea9ba;
+      --accent: #6c7bff;
+      --accent-2: #2ec4b6;
+      --danger: #ff7b7b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    h1, h2 {
+      margin: 0 0 12px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    input, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #10141b;
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 300px;
+      resize: vertical;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: var(--accent);
+    }
+
+    button.secondary {
+      background: #2b3340;
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #d8e1ef;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(108, 123, 255, 0.16);
+      color: #cfd6ff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status.ok {
+      color: var(--accent-2);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <div class="row">
+        <div style="flex:1 1 320px;">
+          <h1>Cliente minimo da API</h1>
+          <p>Interface simples para bater em <code>/api/v1/metadata</code> e <code>/api/v1/evaluate</code> sem depender do app completo.</p>
+        </div>
+        <span class="pill">Sem bypass</span>
+      </div>
+    </section>
+
+    <section class="grid grid-2" style="margin-top: 16px;">
+      <article class="panel">
+        <label for="api-base">Base da API</label>
+        <input id="api-base" value="http://127.0.0.1:8000">
+        <div class="row" style="margin-top: 16px;">
+          <button id="load-metadata">Carregar metadata</button>
+          <button class="secondary" id="fill-example">Preencher exemplo</button>
+        </div>
+        <p id="status" class="status">Aguardando chamada.</p>
+      </article>
+
+      <article class="panel">
+        <h2>Resumo da metadata</h2>
+        <pre id="metadata-summary">Ainda nao carregado.</pre>
+      </article>
+    </section>
+
+    <section class="grid grid-2" style="margin-top: 16px;">
+      <article class="panel">
+        <label for="payload">Payload para evaluate</label>
+        <textarea id="payload"></textarea>
+        <div class="row" style="margin-top: 16px;">
+          <button id="run-evaluate">Executar evaluate</button>
+          <button class="ghost" id="format-json">Formatar JSON</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Resposta</h2>
+        <pre id="response-output">Nenhuma resposta ainda.</pre>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const apiBaseInput = document.getElementById("api-base");
+    const payloadInput = document.getElementById("payload");
+    const metadataSummary = document.getElementById("metadata-summary");
+    const responseOutput = document.getElementById("response-output");
+    const statusNode = document.getElementById("status");
+
+    function getApiBase() {
+      return apiBaseInput.value.trim().replace(/\/$/, "");
+    }
+
+    function setStatus(message, tone = "ok") {
+      statusNode.textContent = message;
+      statusNode.className = `status ${tone}`;
+    }
+
+    function setExamplePayload() {
+      payloadInput.value = JSON.stringify({
+        respostas: {
+          1: 4, 2: 4, 3: 3, 4: 4, 5: 4, 6: 4, 7: 3, 8: 4, 9: 4, 10: 3,
+          11: 4, 12: 4, 13: 3, 15: 4, 16: 4, 17: 4,
+          21: 4, 23: 4, 25: 4
+        },
+        motorClinico: {
+          infancia: { inf1: 4, inf2: 4, inf3: 3, inf4: 4, inf5: 4, inf6: 4 },
+          sct: { sct1: 3, sct2: 3, sct3: 3, sct4: 2 },
+          consistencia: { cons1: 1, cons2: 1, cons3: 1 },
+          prejuizo: { work: true, home: true },
+          cautelas: { ansiedade: true },
+          colateral: true
+        }
+      }, null, 2);
+    }
+
+    async function fetchJson(path, options = {}) {
+      const response = await fetch(getApiBase() + path, options);
+      const text = await response.text();
+      const payload = text ? JSON.parse(text) : {};
+      if (!response.ok) {
+        throw new Error(payload.detail || `HTTP ${response.status}`);
+      }
+      return payload;
+    }
+
+    async function loadMetadata() {
+      setStatus("Carregando metadata...", "ok");
+      try {
+        const payload = await fetchJson("/api/v1/metadata");
+        metadataSummary.textContent = JSON.stringify({
+          perguntas: payload.questions.length,
+          etapas: payload.stages.length,
+          dominios: Object.keys(payload.domainMeta).length,
+          secoesMotorClinico: Object.keys(payload.clinicalMotor),
+          exemploPrimeiraPergunta: payload.questions[0]
+        }, null, 2);
+        setStatus("Metadata carregada com sucesso.", "ok");
+      } catch (error) {
+        setStatus(error.message, "error");
+      }
+    }
+
+    async function runEvaluate() {
+      setStatus("Executando evaluate...", "ok");
+      try {
+        const payload = JSON.parse(payloadInput.value);
+        const response = await fetchJson("/api/v1/evaluate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        responseOutput.textContent = JSON.stringify(response, null, 2);
+        setStatus("Evaluate respondeu com sucesso.", "ok");
+      } catch (error) {
+        responseOutput.textContent = String(error.message || error);
+        setStatus(error.message || "Falha no evaluate.", "error");
+      }
+    }
+
+    document.getElementById("load-metadata").addEventListener("click", loadMetadata);
+    document.getElementById("fill-example").addEventListener("click", setExamplePayload);
+    document.getElementById("run-evaluate").addEventListener("click", runEvaluate);
+    document.getElementById("format-json").addEventListener("click", () => {
+      try {
+        payloadInput.value = JSON.stringify(JSON.parse(payloadInput.value), null, 2);
+      } catch (error) {
+        setStatus("JSON invalido para formatar.", "error");
+      }
+    });
+
+    setExamplePayload();
+  </script>
+</body>
+</html>

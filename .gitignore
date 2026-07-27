@@ -1,0 +1,15 @@
+.trae/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+autoavaliacao-tdah-autismo-*.pdf
+files.zip
+
+.DS_Store
+Thumbs.db

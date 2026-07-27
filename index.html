@@ -1,0 +1,3392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autoavaliação de Traços de TDAH e Autismo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --bg-soft: #101016;
+      --card: #131316;
+      --card-2: #1a1a1f;
+      --card-3: #212129;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f2f2f5;
+      --text-muted: #9a9aa5;
+      --warning-bg: rgba(245, 192, 37, 0.1);
+      --warning-brd: #f5c025;
+      --success: #43b929;
+      --danger: #e8365d;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --max-width: 1220px;
+      --transition: 180ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(58, 160, 255, 0.14), transparent 28%),
+        radial-gradient(circle at top right, rgba(245, 192, 37, 0.1), transparent 24%),
+        linear-gradient(180deg, #0c0c0f 0%, #09090b 100%);
+      color: var(--text);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 90%);
+      opacity: 0.25;
+    }
+
+    button,
+    input,
+    canvas {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    :focus-visible {
+      outline: 2px solid #3aa0ff;
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      width: min(100%, var(--max-width));
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      background: rgba(19, 19, 22, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      font-size: 18px;
+      background: linear-gradient(135deg, rgba(58, 160, 255, 0.18), rgba(108, 123, 255, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-copy strong {
+      display: block;
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-copy span {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .screen {
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero-card,
+    .panel,
+    .question-card,
+    .metric-card,
+    .chart-card,
+    .domain-card,
+    .top-domain-card,
+    .saved-progress-card {
+      background: linear-gradient(180deg, rgba(26, 26, 31, 0.96), rgba(19, 19, 22, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 32px;
+      display: grid;
+      gap: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108, 123, 255, 0.2), transparent 68%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+      margin: 0;
+    }
+
+    .hero-title {
+      max-width: 780px;
+      font-size: clamp(2rem, 6vw, 4.2rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+
+    .hero-subtitle {
+      max-width: 740px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      font-size: 1rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    .warning-box {
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid var(--warning-brd);
+      background: linear-gradient(180deg, var(--warning-bg), rgba(245, 192, 37, 0.05));
+      display: grid;
+      gap: 12px;
+    }
+
+    .warning-box strong {
+      font-size: 1rem;
+    }
+
+    .warning-box p {
+      line-height: 1.65;
+      color: #efe3b1;
+    }
+
+    .hero-side {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .stat-tile {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stat-tile strong {
+      display: block;
+      font-size: 1.4rem;
+      margin-top: 8px;
+    }
+
+    .stat-tile span {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .hero-actions,
+    .footer-actions,
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      transition: transform var(--transition), background var(--transition), border-color var(--transition), opacity var(--transition);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3aa0ff, #6c7bff);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #55acff, #8490ff);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f4c025, #ff8c42);
+      color: #141414;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-ghost {
+      background: transparent;
+    }
+
+    .saved-progress-card,
+    .panel {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .saved-progress-card p,
+    .panel p {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .progress-shell {
+      display: grid;
+      gap: 20px;
+      position: sticky;
+      top: 16px;
+      z-index: 5;
+    }
+
+    .progress-card {
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: rgba(10, 10, 12, 0.82);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .progress-header strong {
+      font-size: 1.05rem;
+    }
+
+    .progress-header span {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3aa0ff, #6c7bff, #2ec4b6);
+      transition: width 220ms ease;
+    }
+
+    .stage-layout {
+      display: grid;
+      gap: 20px;
+    }
+
+    .stage-header {
+      padding: 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage-header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.6rem);
+      letter-spacing: -0.03em;
+    }
+
+    .stage-header p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    .chip-row,
+    .domain-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .question-card {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .question-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .question-index {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .question-card h3 {
+      font-size: 1.02rem;
+      line-height: 1.5;
+      font-weight: 600;
+      max-width: 900px;
+    }
+
+    .question-card fieldset {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .likert-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .likert-option {
+      position: relative;
+    }
+
+    .likert-option input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .likert-option label {
+      display: grid;
+      gap: 8px;
+      height: 100%;
+      min-height: 78px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .likert-option label:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .likert-option input:checked + label {
+      border-color: #3aa0ff;
+      background: linear-gradient(180deg, rgba(58, 160, 255, 0.18), rgba(108, 123, 255, 0.18));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .likert-option input:focus-visible + label {
+      outline: 2px solid #3aa0ff;
+      outline-offset: 2px;
+    }
+
+    .likert-option .score {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .likert-option .label-text {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .results-shell {
+      display: grid;
+      gap: 24px;
+    }
+
+    .result-document-header {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      background:
+        linear-gradient(180deg, rgba(17, 24, 39, 0.92), rgba(12, 12, 15, 0.96)),
+        radial-gradient(circle at top right, rgba(108, 123, 255, 0.14), transparent 35%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-document-header::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(58, 160, 255, 0.18), transparent 68%);
+      pointer-events: none;
+    }
+
+    .document-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #c8d3ff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .document-headline {
+      display: grid;
+      gap: 10px;
+      max-width: 860px;
+    }
+
+    .document-headline h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .document-headline p {
+      color: #c7c8d2;
+      line-height: 1.7;
+      max-width: 70ch;
+    }
+
+    .document-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .document-meta-card {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      gap: 8px;
+    }
+
+    .document-meta-card span {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .document-meta-card strong {
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .results-hero {
+      display: grid;
+      gap: 20px;
+    }
+
+    .results-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .metric-card {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      min-height: 220px;
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -90px auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 66%);
+      opacity: 0.22;
+    }
+
+    .metric-card .label {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.92rem;
+    }
+
+    .metric-value {
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+    }
+
+    .range-pill {
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .metric-message {
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.55;
+      max-width: 42ch;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+    }
+
+    .chart-card {
+      padding: 24px;
+      display: grid;
+      gap: 16px;
+      background:
+        linear-gradient(180deg, rgba(24, 24, 29, 0.96), rgba(17, 17, 20, 0.98)),
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.06), transparent 35%);
+    }
+
+    .chart-card h3 {
+      font-size: 1rem;
+    }
+
+    .chart-card p {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .chart-wrap {
+      position: relative;
+      min-height: 360px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .section-heading p {
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .top-domains-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .top-domain-card,
+    .domain-card {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(25, 25, 30, 0.98), rgba(16, 16, 19, 0.98)),
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.05), transparent 35%);
+    }
+
+    .top-domain-card::before,
+    .domain-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.08), transparent 35%);
+      pointer-events: none;
+    }
+
+    .badge {
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .domain-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .domain-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .domain-head h3,
+    .domain-head h4 {
+      font-size: 1rem;
+    }
+
+    .domain-value {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.9;
+    }
+
+    .domain-description,
+    .domain-card p {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .suggestion-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #d9d9df;
+      display: grid;
+      gap: 8px;
+      line-height: 1.55;
+    }
+
+    .suggestion-list li::marker {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .domain-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .clinical-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .clinical-grid.report-mode {
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: start;
+    }
+
+    .clinical-block {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+      background:
+        linear-gradient(180deg, rgba(24, 24, 29, 0.98), rgba(15, 15, 18, 0.98)),
+        radial-gradient(circle at top right, rgba(108, 123, 255, 0.06), transparent 34%);
+    }
+
+    .clinical-block p {
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .clinical-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .clinical-item {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: grid;
+      gap: 12px;
+    }
+
+    .clinical-item strong {
+      line-height: 1.5;
+    }
+
+    .clinical-scale {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .clinical-scale label {
+      display: grid;
+      place-items: center;
+      min-height: 52px;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      text-align: center;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+      font-size: 0.8rem;
+      line-height: 1.25;
+    }
+
+    .clinical-scale label:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .clinical-scale input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .clinical-scale input:checked + label {
+      border-color: #6c7bff;
+      background: linear-gradient(180deg, rgba(108, 123, 255, 0.2), rgba(58, 160, 255, 0.14));
+    }
+
+    .clinical-checklist {
+      display: grid;
+      gap: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      gap: 12px;
+      align-items: start;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .check-item input {
+      margin-top: 3px;
+      transform: scale(1.15);
+      accent-color: #6c7bff;
+    }
+
+    .check-item span {
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .check-item small {
+      display: block;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .report-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .executive-summary-card {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        linear-gradient(180deg, rgba(20, 24, 33, 0.98), rgba(12, 13, 17, 0.98)),
+        radial-gradient(circle at top right, rgba(58, 160, 255, 0.1), transparent 35%);
+      box-shadow: var(--shadow);
+    }
+
+    .executive-summary-card h3 {
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-cell {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      display: grid;
+      gap: 6px;
+    }
+
+    .summary-cell span {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .summary-cell strong {
+      line-height: 1.45;
+      font-size: 0.98rem;
+    }
+
+    .summary-body {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-body p {
+      color: #d7d8df;
+      line-height: 1.68;
+    }
+
+    .report-card {
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      display: grid;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, rgba(108, 123, 255, 0.9), rgba(58, 160, 255, 0.45));
+    }
+
+    .report-card p,
+    .report-card li {
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .report-card strong {
+      letter-spacing: 0.01em;
+    }
+
+    .report-card ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-pill {
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .status-ok {
+      color: #b9efc1;
+      background: rgba(67, 185, 41, 0.12);
+      border-color: rgba(67, 185, 41, 0.35);
+    }
+
+    .status-warn {
+      color: #f5e29a;
+      background: rgba(244, 192, 37, 0.12);
+      border-color: rgba(244, 192, 37, 0.35);
+    }
+
+    .status-danger {
+      color: #f7bbc7;
+      background: rgba(232, 54, 93, 0.12);
+      border-color: rgba(232, 54, 93, 0.35);
+    }
+
+    .status-info {
+      color: #c8d3ff;
+      background: rgba(108, 123, 255, 0.12);
+      border-color: rgba(108, 123, 255, 0.32);
+    }
+
+    .opinion-card {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(108, 123, 255, 0.25);
+      background:
+        linear-gradient(180deg, rgba(108, 123, 255, 0.14), rgba(24, 24, 28, 0.98)),
+        radial-gradient(circle at top right, rgba(58, 160, 255, 0.12), transparent 38%);
+      box-shadow: var(--shadow);
+    }
+
+    .opinion-card h3 {
+      font-size: 1.02rem;
+    }
+
+    .opinion-card p {
+      color: #d2d4dc;
+      line-height: 1.65;
+    }
+
+    .report-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .report-note {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 6px;
+    }
+
+    .report-note span {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .report-note strong {
+      line-height: 1.5;
+    }
+
+    .recommendation-card {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(244, 192, 37, 0.22);
+      background:
+        linear-gradient(180deg, rgba(46, 38, 15, 0.26), rgba(13, 13, 16, 0.98)),
+        radial-gradient(circle at top right, rgba(244, 192, 37, 0.12), transparent 34%);
+      box-shadow: var(--shadow);
+    }
+
+    .recommendation-card h3 {
+      font-size: 1rem;
+    }
+
+    .recommendation-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .recommendation-list li {
+      color: #d8d7cf;
+      line-height: 1.58;
+    }
+
+    .report-divider-title {
+      display: inline-flex;
+      width: fit-content;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #ccd2e8;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .domain-card .domain-mini-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .audhd-box {
+      padding: 20px 22px;
+      border-radius: 20px;
+      border: 1px solid rgba(244, 192, 37, 0.35);
+      background: linear-gradient(180deg, rgba(244, 192, 37, 0.15), rgba(232, 54, 93, 0.08));
+      display: grid;
+      gap: 10px;
+    }
+
+    .audhd-box p {
+      color: #f3ead0;
+      line-height: 1.6;
+    }
+
+    .footer-actions {
+      justify-content: flex-start;
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+
+    .pdf-export-root {
+      position: absolute;
+      left: -10000px;
+      top: 0;
+      width: 794px;
+      display: grid;
+      gap: 24px;
+      z-index: -1;
+    }
+
+    .pdf-page {
+      width: 794px;
+      height: 1123px;
+      padding: 42px 38px 40px;
+      box-sizing: border-box;
+      background:
+        linear-gradient(180deg, #fcfaf5 0%, #f5f1e7 100%);
+      color: #20232b;
+      display: grid;
+      gap: 18px;
+      border: 1px solid rgba(35, 43, 60, 0.08);
+    }
+
+    .pdf-page-header,
+    .pdf-page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: #6e778a;
+      font-size: 12px;
+    }
+
+    .pdf-page-header {
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(35, 43, 60, 0.12);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pdf-page-footer {
+      padding-top: 12px;
+      border-top: 1px solid rgba(35, 43, 60, 0.12);
+      align-self: end;
+      font-size: 11px;
+    }
+
+    .pdf-title-block {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pdf-title-block h1,
+    .pdf-title-block h2 {
+      margin: 0;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .pdf-title-block h1 {
+      font-size: 36px;
+    }
+
+    .pdf-title-block h2 {
+      font-size: 26px;
+    }
+
+    .pdf-title-block p,
+    .pdf-body-copy,
+    .pdf-list li,
+    .pdf-domain-table td {
+      color: #404857;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .pdf-grid-2,
+    .pdf-grid-3,
+    .pdf-grid-4 {
+      display: grid;
+      gap: 14px;
+    }
+
+    .pdf-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pdf-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pdf-grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pdf-stat,
+    .pdf-panel,
+    .pdf-note,
+    .pdf-chart-box {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(35, 43, 60, 0.1);
+      box-shadow: 0 12px 30px rgba(33, 40, 54, 0.06);
+    }
+
+    .pdf-stat span,
+    .pdf-note span {
+      display: block;
+      margin-bottom: 6px;
+      color: #7a8398;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pdf-stat strong,
+    .pdf-note strong {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #1f2530;
+    }
+
+    .pdf-section-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #526079;
+    }
+
+    .pdf-chart-box {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pdf-chart-box img {
+      width: 100%;
+      height: 300px;
+      object-fit: contain;
+      display: block;
+      background: #fffdfa;
+      border-radius: 14px;
+      border: 1px solid rgba(35, 43, 60, 0.08);
+    }
+
+    .pdf-domain-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .pdf-domain-table th,
+    .pdf-domain-table td {
+      padding: 9px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      vertical-align: top;
+    }
+
+    .pdf-domain-table th {
+      color: #6c748a;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pdf-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .chart-grid,
+      .top-domains-grid,
+      .domain-grid,
+      .clinical-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .document-meta-grid,
+      .report-grid-2,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .results-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .app-shell {
+        padding: 20px 14px 42px;
+      }
+
+      .topbar {
+        border-radius: 20px;
+      }
+
+      .hero-card,
+      .panel,
+      .question-card,
+      .metric-card,
+      .chart-card,
+      .top-domain-card,
+      .domain-card,
+      .saved-progress-card {
+        padding: 18px;
+      }
+
+      .progress-card {
+        padding: 18px;
+        border-radius: 18px;
+      }
+
+      .likert-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .likert-option label {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="app-shell" aria-live="polite"></main>
+
+  <script>
+    // Nota de honestidade metodológica:
+    // Este instrumento nao e validado. Os pontos de corte sao heuristicas, nao thresholds clinicos.
+    // Todos os itens sao de pontuacao direta, o que introduz algum vies de aquiescencia.
+    // O objetivo e reflexao pessoal e ponto de partida para avaliacao profissional - nunca autodiagnostico conclusivo.
+
+    const STORAGE_KEYS = {
+      respostas: "respostas",
+      etapaAtual: "etapaAtual",
+      motorClinico: "motorClinico"
+    };
+
+    const WARNING_HTML = `
+      <strong>⚠️ Aviso importante</strong>
+      <p>Esta e uma autoavaliacao <strong>orientativa</strong>, baseada nas suas percepcoes atuais. <strong>Nao e um teste clinico, diagnostico ou psicometrico validado.</strong> Ela mapeia <em>tracos</em>, nao estabelece diagnostico nem "nivel/grau". TDAH e autismo frequentemente coexistem (perfil AuDHD) e so podem ser avaliados por um profissional qualificado (psiquiatra ou neuropsicologo). Se algum resultado ressoar com voce, use-o como ponto de partida para uma conversa profissional - nao como conclusao.</p>
+    `;
+
+    let LIKERT_OPTIONS = [
+      { label: "Nunca", value: 0 },
+      { label: "Raramente", value: 1 },
+      { label: "As vezes", value: 2 },
+      { label: "Frequentemente", value: 3 },
+      { label: "Muito frequentemente", value: 4 }
+    ];
+
+    let STAGES = [
+      {
+        titulo: "Etapa 1 — Atencao & Foco",
+        descricao: "Primeiro bloco dedicado a sustentacao de foco, distracao, esquecimentos e organizacao do cotidiano.",
+        dominios: ["desatencao"]
+      },
+      {
+        titulo: "Etapa 2 — Movimento & Inquietacao",
+        descricao: "Observe a presenca de agitacao interna, necessidade de estimulo constante e desconforto com lentidao.",
+        dominios: ["hiperatividade"]
+      },
+      {
+        titulo: "Etapa 3 — Impulso & Autocontrole",
+        descricao: "Aqui entram respostas precipitadas, dificuldade de espera, gastos impulsivos e acoes sem filtro suficiente.",
+        dominios: ["impulsividade"]
+      },
+      {
+        titulo: "Etapa 4 — Organizacao & Regulacao",
+        descricao: "Mistura planejamento, priorizacao, procrastinacao, intensidade emocional e recuperacao apos frustracoes.",
+        dominios: ["func_executiva", "desreg_emocional"]
+      },
+      {
+        titulo: "Etapa 5 — Interacao & Comunicacao",
+        descricao: "Abrange comunicacao social, leitura de sutilezas, small talk, reciprocidade e custo energetico social.",
+        dominios: ["com_social", "recip_social"]
+      },
+      {
+        titulo: "Etapa 6 — Padroes, Sensorial & Camuflagem",
+        descricao: "Fecha com interesses intensos, rotina, sensibilidades sensoriais e esforco de se adaptar socialmente.",
+        dominios: ["interesses", "sensorial", "camuflagem"]
+      }
+    ];
+
+    let DOMAIN_META = {
+      desatencao: {
+        nome: "Desatencao",
+        curto: "Desatencao",
+        grupo: "TDAH",
+        cor: "#FF8C42",
+        icone: "◎",
+        descricao: "Sinais ligados a foco sustentado, organizacao, distraibilidade e esquecimentos no dia a dia.",
+        sugestoes: [
+          "Divida tarefas longas em blocos curtos com inicio e fim claros.",
+          "Use listas externas, alarmes e lembretes visuais para reduzir carga mental.",
+          "Experimente pomodoro e reduza distratores antes de iniciar tarefas exigentes."
+        ]
+      },
+      hiperatividade: {
+        nome: "Hiperatividade",
+        curto: "Hiperatividade",
+        grupo: "TDAH",
+        cor: "#E8365D",
+        icone: "↯",
+        descricao: "Relaciona inquietacao interna, necessidade de movimento, estimulo e dificuldade de desacelerar.",
+        sugestoes: [
+          "Canalize energia com exercicio fisico regular e pausas ativas.",
+          "Permita pequenos movimentos durante atividades de foco, como levantar ou caminhar.",
+          "Planeje alternancia entre tarefas de alta exigencia e intervalos curtos."
+        ]
+      },
+      impulsividade: {
+        nome: "Impulsividade",
+        curto: "Impulsividade",
+        grupo: "TDAH",
+        cor: "#F4C025",
+        icone: "!",
+        descricao: "Envolve agir antes de refletir, interromper, gastar sem planejar e responder sem filtro.",
+        sugestoes: [
+          "Use a regra dos 10 segundos antes de compras, respostas ou decisoes rapidas.",
+          "Anote impulsos e ideias para revisa-los depois com mais distancia.",
+          "Monte listas previas para compras e tarefas que costumam sair do controle."
+        ]
+      },
+      func_executiva: {
+        nome: "Funcao Executiva",
+        curto: "Funcao Executiva",
+        grupo: "TDAH",
+        cor: "#3AA0FF",
+        icone: "▣",
+        descricao: "Reune priorizacao, previsao de tempo, sequenciamento de etapas e manutencao de rotina.",
+        sugestoes: [
+          "Externalize o planejamento em agenda, quadro ou checklist visivel.",
+          "Estime duracoes com folga para reduzir frustracao e atrasos acumulados.",
+          "Escolha de 1 a 3 prioridades reais por dia, em vez de uma lista infinita."
+        ]
+      },
+      desreg_emocional: {
+        nome: "Desregulacao Emocional",
+        curto: "Desreg. Emocional",
+        grupo: "TDAH",
+        cor: "#9B5DE5",
+        icone: "◐",
+        descricao: "Aponta intensidade emocional, irritabilidade, rejeicao percebida e dificuldade de recuperar equilibrio.",
+        sugestoes: [
+          "Nomeie a emocao antes de reagir e crie uma pausa curta de regulacao.",
+          "Sono, rotina minima e respiracao ajudam a reduzir explosoes e sobrecarga.",
+          "Mapeie gatilhos recorrentes para preparar respostas mais gentis consigo."
+        ]
+      },
+      com_social: {
+        nome: "Comunicacao Social",
+        curto: "Com. Social",
+        grupo: "Autismo",
+        cor: "#2EC4B6",
+        icone: "◌",
+        descricao: "Abrange entendimento de entrelinhas, ironia, timing conversacional e conforto na troca social.",
+        sugestoes: [
+          "Peca clareza quando algo parecer ambiguo ou implcito demais.",
+          "Use scripts curtos para situacoes sociais recorrentes.",
+          "Nao transforme small talk em prova de valor pessoal."
+        ]
+      },
+      recip_social: {
+        nome: "Reciprocidade Social",
+        curto: "Reciprocidade",
+        grupo: "Autismo",
+        cor: "#43B929",
+        icone: "∞",
+        descricao: "Relaciona leitura de regras sociais, formacao de vinculos e custo de energia apos interacoes.",
+        sugestoes: [
+          "Planeje tempo de recuperacao apos encontros sociais desgastantes.",
+          "Prefira qualidade de vinculo a quantidade de interacoes.",
+          "Observe seus limites e distribua compromissos sociais com mais margem."
+        ]
+      },
+      interesses: {
+        nome: "Interesses Restritos & Padroes",
+        curto: "Interesses",
+        grupo: "Autismo",
+        cor: "#C724B1",
+        icone: "◆",
+        descricao: "Inclui interesses intensos, apego a rotina, repeticoes reguladoras e desconforto com mudancas.",
+        sugestoes: [
+          "Use interesses intensos como alavanca de foco e especializacao.",
+          "Antecipe mudancas de plano sempre que possivel.",
+          "Crie rituais de transicao para reduzir impacto de imprevistos."
+        ]
+      },
+      sensorial: {
+        nome: "Sensibilidade Sensorial",
+        curto: "Sensorial",
+        grupo: "Autismo",
+        cor: "#FF5D8F",
+        icone: "◈",
+        descricao: "Aponta sobrecarga com sons, luzes, texturas, cheiros e busca ou evitacao de determinadas sensacoes.",
+        sugestoes: [
+          "Monte um kit sensorial com fones, oculos, roupas confortaveis ou objetos de regulacao.",
+          "Crie pausas de descompressao em ambientes intensos.",
+          "Ajuste luz, volume e contato com texturas sempre que tiver margem de escolha."
+        ]
+      },
+      camuflagem: {
+        nome: "Camuflagem (Masking)",
+        curto: "Camuflagem",
+        grupo: "Autismo",
+        cor: "#6C7BFF",
+        icone: "◭",
+        descricao: "Mostra o esforco de observar, imitar, ensaiar e monitorar o proprio comportamento para se encaixar.",
+        sugestoes: [
+          "Reconheca o custo energetico do masking e reserve tempo de descompressao.",
+          "Identifique contextos seguros onde voce precisa mascarar menos.",
+          "Perceba sinais de exaustao social antes de ultrapassar seu limite."
+        ]
+      }
+    };
+
+    const RANGE_LABELS = [
+      { min: 0, max: 25, rotulo: "Tracos minimos", mensagem: "Pouca presenca deste padrao no dia a dia." },
+      { min: 26, max: 50, rotulo: "Tracos leves", mensagem: "Alguns sinais presentes, sem grande impacto aparente." },
+      { min: 51, max: 70, rotulo: "Tracos moderados", mensagem: "Padrao relevante - vale observar e refletir." },
+      { min: 71, max: 100, rotulo: "Tracos marcantes", mensagem: "Padrao forte - vale conversar com um profissional." }
+    ];
+
+    let CLINICAL_MOTOR = {
+      infancia: [
+        { id: "inf1", texto: "Antes dos 12 anos, eu cometia erros por falta de atencao em tarefas escolares ou recados." },
+        { id: "inf2", texto: "Antes dos 12 anos, eu tinha dificuldade de manter foco em aula, leitura ou brincadeiras longas." },
+        { id: "inf3", texto: "Antes dos 12 anos, adultos diziam que eu parecia nao ouvir quando falavam comigo." },
+        { id: "inf4", texto: "Antes dos 12 anos, eu perdia materiais, casacos, brinquedos ou itens escolares com frequencia." },
+        { id: "inf5", texto: "Antes dos 12 anos, eu evitava licao ou atividades que exigiam esforco mental sustentado." },
+        { id: "inf6", texto: "Antes dos 12 anos, eu era visto(a) como muito agitado(a) ou ligado(a) na tomada." },
+        { id: "inf7", texto: "Antes dos 12 anos, eu saia do lugar, corria ou me mexia demais em situacoes inapropriadas." },
+        { id: "inf8", texto: "Antes dos 12 anos, eu respondia antes da pergunta terminar ou tinha dificuldade de esperar a vez." },
+        { id: "inf9", texto: "Antes dos 12 anos, eu me distraia com qualquer ruido, movimento ou detalhe ao redor." }
+      ],
+      sct: [
+        { id: "sct1", texto: "Eu me perco em devaneios ou sonho acordado durante o dia." },
+        { id: "sct2", texto: "Eu sinto minha mente confusa, nublada ou em nevoa mental." },
+        { id: "sct3", texto: "Eu me sinto lento(a) para reagir ou processar informacoes inesperadas." },
+        { id: "sct4", texto: "Eu me sinto passivamente desatento(a), sem agitacao motora evidente." },
+        { id: "sct5", texto: "Eu pareco fora do ar ou olhando para o vazio sem perceber." },
+        { id: "sct6", texto: "Eu demoro para organizar pensamentos e transformar isso em fala." },
+        { id: "sct7", texto: "Eu sinto exaustao mental com pouco esforco cognitivo." },
+        { id: "sct8", texto: "Eu tenho dificuldade de me manter alerta em contextos pouco estimulantes." },
+        { id: "sct9", texto: "Eu sinto que o ritmo do mundo fica rapido demais para eu acompanhar." }
+      ],
+      consistencia: [
+        { id: "cons1", texto: "Eu nunca consegui manter atencao nem por alguns segundos, mesmo em algo prazeroso." },
+        { id: "cons2", texto: "Meus sintomas sao tao extremos que nenhum profissional conseguiria me compreender." },
+        { id: "cons3", texto: "E literalmente impossivel para mim ficar parado(a) por um segundo, ate dormindo." }
+      ],
+      prejuizo: [
+        { id: "work", titulo: "Trabalho ou estudo", descricao: "Prazos, desempenho, estabilidade ou crescimento prejudicados." },
+        { id: "home", titulo: "Vida domestica", descricao: "Rotina, organizacao e responsabilidades da casa afetadas." },
+        { id: "relationships", titulo: "Relacionamentos", descricao: "Conflitos, afastamentos ou desgaste afetivo recorrente." },
+        { id: "social", titulo: "Interacao social", descricao: "Impulsividade conversacional, esquecimentos ou exaustao social relevante." },
+        { id: "self", titulo: "Autoimagem / autoestima", descricao: "Sensacao cronica de subutilizacao, culpa ou frustracao funcional." }
+      ],
+      cautelas: [
+        { id: "depressao", titulo: "Depressao maior ou humor muito rebaixado", descricao: "Pode mimetizar concentracao ruim, lentificacao e procrastinacao." },
+        { id: "ansiedade", titulo: "Ansiedade dominante", descricao: "Pode elevar distracao, hiperalerta e sobrecarga sem ser TDAH primario." },
+        { id: "tpl", titulo: "Instabilidade interpessoal / hipotese de TPL", descricao: "Impulsividade e desregulacao podem gerar falso positivo." },
+        { id: "substancias", titulo: "Uso ativo de alcool ou outras substancias", descricao: "Compromete especificidade do rastreio e exige cautela extra." },
+        { id: "inicio_tardio", titulo: "Sintomas apareceram so apos os 18 anos", descricao: "Favorece investigacao de etiologia afetiva, clinica ou exogena." }
+      ]
+    };
+
+    let QUESTIONS = [
+      { id: 1, etapa: 1, dominio: "desatencao", texto: "Cometo erros por falta de atencao em tarefas que exigem cuidado com detalhes." },
+      { id: 2, etapa: 1, dominio: "desatencao", texto: "Tenho dificuldade de manter o foco em leituras, reunioes ou tarefas longas." },
+      { id: 3, etapa: 1, dominio: "desatencao", texto: "Perco o fio da meada quando as pessoas falam comigo, mesmo sem distracao aparente." },
+      { id: 4, etapa: 1, dominio: "desatencao", texto: "Deixo tarefas pela metade e comeco outras antes de terminar." },
+      { id: 5, etapa: 1, dominio: "desatencao", texto: "Tenho dificuldade de me organizar (prazos, materiais, sequencia de passos)." },
+      { id: 6, etapa: 1, dominio: "desatencao", texto: "Evito ou adio tarefas que exigem esforco mental sustentado." },
+      { id: 7, etapa: 1, dominio: "desatencao", texto: "Perco ou nao encontro objetos importantes (chaves, celular, documentos)." },
+      { id: 8, etapa: 1, dominio: "desatencao", texto: "Me distraio facilmente com estimulos externos ou com meus proprios pensamentos." },
+      { id: 9, etapa: 1, dominio: "desatencao", texto: "Esqueco compromissos, pagamentos ou responsabilidades do dia a dia." },
+      { id: 10, etapa: 1, dominio: "desatencao", texto: "Preciso reler ou refazer coisas porque 'passei batido' na primeira vez." },
+      { id: 11, etapa: 2, dominio: "hiperatividade", texto: "Sinto uma inquietacao interna, como se tivesse um 'motor ligado' por dentro." },
+      { id: 12, etapa: 2, dominio: "hiperatividade", texto: "Tenho dificuldade de ficar parado(a) por muito tempo (mexo pes, maos, me remexo)." },
+      { id: 13, etapa: 2, dominio: "hiperatividade", texto: "Preciso me levantar em situacoes em que se espera que eu fique sentado(a)." },
+      { id: 14, etapa: 2, dominio: "hiperatividade", texto: "Me sinto desconfortavel em atividades lentas ou de lazer tranquilo." },
+      { id: 15, etapa: 2, dominio: "hiperatividade", texto: "Falo mais do que a maioria das pessoas em conversas ou reunioes." },
+      { id: 16, etapa: 2, dominio: "hiperatividade", texto: "Tenho dificuldade de relaxar sem estar fazendo algo." },
+      { id: 17, etapa: 2, dominio: "hiperatividade", texto: "Meus pensamentos parecem acelerados ou 'pulando' de um assunto para outro." },
+      { id: 18, etapa: 2, dominio: "hiperatividade", texto: "Sinto necessidade constante de estimulo ou novidade." },
+      { id: 19, etapa: 2, dominio: "hiperatividade", texto: "Fico impaciente quando as coisas andam devagar." },
+      { id: 20, etapa: 2, dominio: "hiperatividade", texto: "Costumo fazer varias coisas ao mesmo tempo porque uma so nao me basta." },
+      { id: 21, etapa: 3, dominio: "impulsividade", texto: "Respondo antes de a pessoa terminar a pergunta ou interrompo os outros." },
+      { id: 22, etapa: 3, dominio: "impulsividade", texto: "Tomo decisoes por impulso e depois me arrependo." },
+      { id: 23, etapa: 3, dominio: "impulsividade", texto: "Tenho dificuldade de esperar minha vez (filas, conversas, transito)." },
+      { id: 24, etapa: 3, dominio: "impulsividade", texto: "Faco compras ou gastos por impulso." },
+      { id: 25, etapa: 3, dominio: "impulsividade", texto: "Falo coisas sem pensar nas consequencias." },
+      { id: 26, etapa: 3, dominio: "impulsividade", texto: "Ajo primeiro e penso depois em situacoes do cotidiano." },
+      { id: 27, etapa: 3, dominio: "impulsividade", texto: "Tenho dificuldade de resistir a tentacoes imediatas (comida, celular, etc.)." },
+      { id: 28, etapa: 3, dominio: "impulsividade", texto: "Mudo de planos de repente sem avaliar bem." },
+      { id: 29, etapa: 3, dominio: "impulsividade", texto: "Me envolvo em situacoes arriscadas sem medir as consequencias." },
+      { id: 30, etapa: 3, dominio: "impulsividade", texto: "Me intrometo ou 'atropelo' o que os outros estao fazendo." },
+      { id: 31, etapa: 4, dominio: "func_executiva", texto: "Tenho dificuldade de estimar quanto tempo uma tarefa vai levar." },
+      { id: 32, etapa: 4, dominio: "func_executiva", texto: "Comeco o dia sem conseguir priorizar o que e mais importante." },
+      { id: 33, etapa: 4, dominio: "func_executiva", texto: "Procrastino tarefas importantes ate o ultimo momento (ou perco o prazo)." },
+      { id: 34, etapa: 4, dominio: "func_executiva", texto: "Tenho dificuldade de manter uma rotina ou habitos de forma consistente." },
+      { id: 35, etapa: 4, dominio: "func_executiva", texto: "Me sinto sobrecarregado(a) quando preciso planejar algo com muitas etapas." },
+      { id: 36, etapa: 4, dominio: "desreg_emocional", texto: "Minhas emocoes mudam rapido e com intensidade." },
+      { id: 37, etapa: 4, dominio: "desreg_emocional", texto: "Fico irritado(a) ou frustrado(a) com facilidade por coisas pequenas." },
+      { id: 38, etapa: 4, dominio: "desreg_emocional", texto: "Tenho dificuldade de me acalmar depois de me chatear." },
+      { id: 39, etapa: 4, dominio: "desreg_emocional", texto: "Sinto criticas ou rejeicoes de forma muito intensa." },
+      { id: 40, etapa: 4, dominio: "desreg_emocional", texto: "Minha motivacao depende muito do meu humor no momento." },
+      { id: 41, etapa: 5, dominio: "com_social", texto: "Tenho dificuldade de entender o que as pessoas 'querem dizer nas entrelinhas'." },
+      { id: 42, etapa: 5, dominio: "com_social", texto: "Interpreto expressoes, ironias ou sarcasmo de forma literal." },
+      { id: 43, etapa: 5, dominio: "com_social", texto: "Nao sei bem quando e minha vez de falar numa conversa." },
+      { id: 44, etapa: 5, dominio: "com_social", texto: "Tenho dificuldade de manter contato visual de forma confortavel." },
+      { id: 45, etapa: 5, dominio: "com_social", texto: "Acho dificil 'puxar assunto' ou manter conversas informais (small talk)." },
+      { id: 46, etapa: 5, dominio: "recip_social", texto: "Prefiro fortemente estar sozinho(a) a estar em grupos sociais." },
+      { id: 47, etapa: 5, dominio: "recip_social", texto: "Tenho dificuldade de perceber quando alguem esta entediado ou incomodado comigo." },
+      { id: 48, etapa: 5, dominio: "recip_social", texto: "Sinto que nao entendo regras sociais que parecem obvias para os outros." },
+      { id: 49, etapa: 5, dominio: "recip_social", texto: "Fico exausto(a) depois de interacoes sociais, mesmo que curtas." },
+      { id: 50, etapa: 5, dominio: "recip_social", texto: "Tenho poucos amigos proximos e acho dificil formar vinculos." },
+      { id: 51, etapa: 6, dominio: "interesses", texto: "Tenho interesses muito intensos e especificos que ocupam grande parte do meu tempo." },
+      { id: 52, etapa: 6, dominio: "interesses", texto: "Sigo rotinas ou rituais e me incomodo quando sao quebrados." },
+      { id: 53, etapa: 6, dominio: "interesses", texto: "Faco movimentos repetitivos para me acalmar ou me concentrar (balancar, mexer nas maos, etc.)." },
+      { id: 54, etapa: 6, dominio: "interesses", texto: "Me incomoda muito quando planos ou ambientes mudam de forma inesperada." },
+      { id: 55, etapa: 6, dominio: "sensorial", texto: "Sou muito sensivel a sons, luzes, cheiros, texturas ou etiquetas de roupa." },
+      { id: 56, etapa: 6, dominio: "sensorial", texto: "Ambientes barulhentos, lotados ou muito iluminados me sobrecarregam rapidamente." },
+      { id: 57, etapa: 6, dominio: "sensorial", texto: "Busco ou evito ativamente certas sensacoes (pressao, movimento, texturas)." },
+      { id: 58, etapa: 6, dominio: "camuflagem", texto: "Observo e imito o comportamento social dos outros para 'me encaixar'." },
+      { id: 59, etapa: 6, dominio: "camuflagem", texto: "Ensaio ou preparo conversas na cabeca antes de te-las." },
+      { id: 60, etapa: 6, dominio: "camuflagem", texto: "Fico exausto(a) de 'fingir normalidade' ou monitorar como estou agindo em publico." }
+    ];
+
+    let QUESTIONS_BY_STAGE = STAGES.map((_, index) => QUESTIONS.filter((item) => item.etapa === index + 1));
+    let TDAH_DOMAINS = Object.keys(DOMAIN_META).filter((key) => DOMAIN_META[key].grupo === "TDAH");
+    let AUTISM_DOMAINS = Object.keys(DOMAIN_META).filter((key) => DOMAIN_META[key].grupo === "Autismo");
+    const ASRS_PROXY_IDS = [4, 5, 9, 6, 12, 11];
+    const ADULT_INATTENTION_PROXY_IDS = [1, 2, 3, 5, 6, 7, 8, 9, 10];
+    const ADULT_HYPERIMP_PROXY_IDS = [11, 12, 13, 15, 16, 17, 21, 23, 25];
+    const BAARS_PROXY_IDS = Array.from({ length: 27 }, (_, index) => index + 1);
+    const API_BASE_URL = new URLSearchParams(window.location.search).get("api") || "http://127.0.0.1:8000";
+
+    const state = {
+      etapaAtual: clampStage(loadStage()),
+      respostas: loadResponses(),
+      motorClinico: loadClinicalMotor(),
+      view: "home",
+      metadataReady: false,
+      bootstrapError: "",
+      evaluation: null,
+      evaluationRequestId: 0
+    };
+
+    const chartState = {
+      radar: null,
+      ranking: null
+    };
+
+    const app = document.getElementById("app");
+
+    bootstrapApp();
+
+    async function bootstrapApp() {
+      renderApp();
+      try {
+        await loadMetadata();
+        state.respostas = sanitizeAnswers(loadResponses());
+        state.motorClinico = sanitizeClinicalMotor(loadClinicalMotor());
+        state.etapaAtual = clampStage(loadStage());
+        state.metadataReady = true;
+        state.bootstrapError = "";
+        initializeView();
+      } catch (error) {
+        state.bootstrapError = error && error.message ? error.message : "Nao foi possivel carregar a API.";
+      }
+      renderApp();
+    }
+
+    async function loadMetadata() {
+      const payload = await fetchJson("/api/v1/metadata");
+      LIKERT_OPTIONS = Array.isArray(payload.likertOptions) ? payload.likertOptions : LIKERT_OPTIONS;
+      STAGES = Array.isArray(payload.stages) ? payload.stages : STAGES;
+      DOMAIN_META = payload.domainMeta && typeof payload.domainMeta === "object" ? payload.domainMeta : DOMAIN_META;
+      QUESTIONS = Array.isArray(payload.questions) ? payload.questions : QUESTIONS;
+      QUESTIONS_BY_STAGE = Array.isArray(payload.questionsByStage) ? payload.questionsByStage : STAGES.map((_, index) => QUESTIONS.filter((item) => item.etapa === index + 1));
+      CLINICAL_MOTOR = payload.clinicalMotor && typeof payload.clinicalMotor === "object" ? payload.clinicalMotor : CLINICAL_MOTOR;
+      TDAH_DOMAINS = Object.keys(DOMAIN_META).filter((key) => DOMAIN_META[key].grupo === "TDAH");
+      AUTISM_DOMAINS = Object.keys(DOMAIN_META).filter((key) => DOMAIN_META[key].grupo === "Autismo");
+    }
+
+    function buildApiUrl(path) {
+      return API_BASE_URL.replace(/\/$/, "") + path;
+    }
+
+    async function fetchJson(path, options = {}) {
+      const response = await fetch(buildApiUrl(path), options);
+      if (!response.ok) {
+        throw new Error(`API indisponivel (${response.status})`);
+      }
+      return response.json();
+    }
+
+    async function evaluateCurrentState() {
+      const payload = await fetchJson("/api/v1/evaluate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          respostas: state.respostas,
+          motorClinico: state.motorClinico
+        })
+      });
+      state.evaluation = payload;
+      return payload;
+    }
+
+    function initializeView() {
+      if (getAnsweredCount() === QUESTIONS.length) {
+        state.view = "result";
+      } else {
+        state.view = "home";
+      }
+    }
+
+    function loadResponses() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.respostas) || "{}");
+        return sanitizeAnswers(raw);
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function loadStage() {
+      const raw = Number(localStorage.getItem(STORAGE_KEYS.etapaAtual));
+      return Number.isFinite(raw) ? raw : 0;
+    }
+
+    function loadClinicalMotor() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.motorClinico) || "{}");
+        return sanitizeClinicalMotor(raw);
+      } catch (error) {
+        return sanitizeClinicalMotor({});
+      }
+    }
+
+    function sanitizeAnswers(raw) {
+      const valid = {};
+      for (const question of QUESTIONS) {
+        const value = Number(raw[question.id]);
+        if (Number.isInteger(value) && value >= 0 && value <= 4) {
+          valid[question.id] = value;
+        }
+      }
+      return valid;
+    }
+
+    function sanitizeClinicalMotor(raw) {
+      return {
+        infancia: sanitizeClinicalLikertSection(raw.infancia, CLINICAL_MOTOR.infancia),
+        sct: sanitizeClinicalLikertSection(raw.sct, CLINICAL_MOTOR.sct),
+        consistencia: sanitizeClinicalLikertSection(raw.consistencia, CLINICAL_MOTOR.consistencia),
+        prejuizo: sanitizeClinicalBooleanSection(raw.prejuizo, CLINICAL_MOTOR.prejuizo),
+        cautelas: sanitizeClinicalBooleanSection(raw.cautelas, CLINICAL_MOTOR.cautelas),
+        colateral: Boolean(raw.colateral)
+      };
+    }
+
+    function sanitizeClinicalLikertSection(source, defs) {
+      const valid = {};
+      const safeSource = source && typeof source === "object" ? source : {};
+      defs.forEach((item) => {
+        const value = Number(safeSource[item.id]);
+        if (Number.isInteger(value) && value >= 0 && value <= 4) {
+          valid[item.id] = value;
+        }
+      });
+      return valid;
+    }
+
+    function sanitizeClinicalBooleanSection(source, defs) {
+      const valid = {};
+      const safeSource = source && typeof source === "object" ? source : {};
+      defs.forEach((item) => {
+        if (typeof safeSource[item.id] === "boolean") {
+          valid[item.id] = safeSource[item.id];
+        }
+      });
+      return valid;
+    }
+
+    function clampStage(value) {
+      if (!Number.isFinite(value)) {
+        return 0;
+      }
+      return Math.min(Math.max(0, value), STAGES.length - 1);
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEYS.respostas, JSON.stringify(state.respostas));
+      localStorage.setItem(STORAGE_KEYS.etapaAtual, String(state.etapaAtual));
+      localStorage.setItem(STORAGE_KEYS.motorClinico, JSON.stringify(state.motorClinico));
+    }
+
+    function clearProgress() {
+      localStorage.removeItem(STORAGE_KEYS.respostas);
+      localStorage.removeItem(STORAGE_KEYS.etapaAtual);
+      localStorage.removeItem(STORAGE_KEYS.motorClinico);
+      state.respostas = {};
+      state.motorClinico = sanitizeClinicalMotor({});
+      state.etapaAtual = 0;
+      state.view = "home";
+      state.evaluation = null;
+      destroyCharts();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getAnsweredCount() {
+      return Object.keys(state.respostas).length;
+    }
+
+    function hasSavedProgress() {
+      return getAnsweredCount() > 0;
+    }
+
+    function isStageComplete(stageIndex) {
+      return QUESTIONS_BY_STAGE[stageIndex].every((question) => typeof state.respostas[question.id] === "number");
+    }
+
+    function getRange(percent) {
+      return RANGE_LABELS.find((item) => percent >= item.min && percent <= item.max) || RANGE_LABELS[0];
+    }
+
+    function getResults() {
+      const raw = {};
+      const max = {};
+      const pct = {};
+
+      Object.keys(DOMAIN_META).forEach((domain) => {
+        const items = QUESTIONS.filter((question) => question.dominio === domain);
+        raw[domain] = items.reduce((sum, question) => sum + Number(state.respostas[question.id] || 0), 0);
+        max[domain] = items.length * 4;
+        pct[domain] = Math.round((raw[domain] / max[domain]) * 100);
+      });
+
+      const perfilTDAH = Math.round(TDAH_DOMAINS.reduce((sum, domain) => sum + pct[domain], 0) / TDAH_DOMAINS.length);
+      const perfilAutista = Math.round(AUTISM_DOMAINS.reduce((sum, domain) => sum + pct[domain], 0) / AUTISM_DOMAINS.length);
+
+      const ranking = Object.keys(DOMAIN_META)
+        .map((domain) => ({ domain, pct: pct[domain] }))
+        .sort((a, b) => b.pct - a.pct);
+
+      return { raw, max, pct, perfilTDAH, perfilAutista, ranking };
+    }
+
+    function getAsrsRisk(raw) {
+      if (raw <= 9) {
+        return { rotulo: "Baixo risco", detalhe: "Faixa compativel com descarte inicial do rastreio tipo ASRS.", tone: "ok" };
+      }
+      if (raw <= 13) {
+        return { rotulo: "Risco moderado", detalhe: "Triagem intermediaria; exige leitura contextual antes de concluir.", tone: "warn" };
+      }
+      if (raw <= 17) {
+        return { rotulo: "Alto risco", detalhe: "Rastreio positivo; a proxima etapa segura e uma entrevista estruturada.", tone: "danger" };
+      }
+      return { rotulo: "Muito alto", detalhe: "Carga sintomatica elevada no screener; ainda nao equivale a diagnostico.", tone: "danger" };
+    }
+
+    function countProxyHits(ids, threshold = 3) {
+      return ids.filter((id) => Number(state.respostas[id] || 0) >= threshold).length;
+    }
+
+    function countClinicalLikert(sectionKey, threshold = 3) {
+      return CLINICAL_MOTOR[sectionKey].filter((item) => Number(state.motorClinico[sectionKey][item.id] || 0) >= threshold).length;
+    }
+
+    function sumClinicalLikert(sectionKey) {
+      return CLINICAL_MOTOR[sectionKey].reduce((sum, item) => sum + Number(state.motorClinico[sectionKey][item.id] || 0), 0);
+    }
+
+    function countClinicalChecks(sectionKey) {
+      return CLINICAL_MOTOR[sectionKey].filter((item) => Boolean(state.motorClinico[sectionKey][item.id])).length;
+    }
+
+    function listClinicalChecks(sectionKey) {
+      return CLINICAL_MOTOR[sectionKey].filter((item) => Boolean(state.motorClinico[sectionKey][item.id]));
+    }
+
+    function getClinicalMotorReport(result) {
+      const asrsProxyRaw = ASRS_PROXY_IDS.reduce((sum, id) => sum + Number(state.respostas[id] || 0), 0);
+      const asrsRisk = getAsrsRisk(asrsProxyRaw);
+      const adultInattentionCount = countProxyHits(ADULT_INATTENTION_PROXY_IDS);
+      const adultHyperImpCount = countProxyHits(ADULT_HYPERIMP_PROXY_IDS);
+      const childhoodCount = countClinicalLikert("infancia", 3);
+      const impairmentCount = countClinicalChecks("prejuizo");
+      const cautionFlags = listClinicalChecks("cautelas");
+      const sctRaw = sumClinicalLikert("sct");
+      const consistencyRaw = sumClinicalLikert("consistencia");
+      const consistencyMean = CLINICAL_MOTOR.consistencia.length ? consistencyRaw / CLINICAL_MOTOR.consistencia.length : 0;
+      const baarsProxyTotal = BAARS_PROXY_IDS.reduce((sum, id) => sum + Number(state.respostas[id] || 0), 0);
+      const asrsPositive = asrsProxyRaw >= 14;
+      const hasAdultCriterion = adultInattentionCount >= 5 || adultHyperImpCount >= 5;
+      const hasChildhoodCriterion = childhoodCount >= 5;
+      const hasImpairmentCriterion = impairmentCount >= 2;
+      const lateOnset = Boolean(state.motorClinico.cautelas.inicio_tardio);
+      const collateral = Boolean(state.motorClinico.colateral);
+      const validityAlert = baarsProxyTotal >= 56 && sctRaw >= 29;
+      const negativeImpression = consistencyMean >= 3;
+      const cautionStrong = cautionFlags.length > 0;
+      const divaReady = asrsPositive && hasAdultCriterion && hasChildhoodCriterion && hasImpairmentCriterion && !lateOnset;
+      const caarsProxyRuleOut = asrsProxyRaw <= 9 && adultInattentionCount <= 2 && adultHyperImpCount <= 2;
+
+      return {
+        asrsProxyRaw,
+        asrsRisk,
+        adultInattentionCount,
+        adultHyperImpCount,
+        childhoodCount,
+        impairmentCount,
+        cautionFlags,
+        sctRaw,
+        consistencyMean,
+        baarsProxyTotal,
+        asrsPositive,
+        collateral,
+        validityAlert,
+        negativeImpression,
+        cautionStrong,
+        divaReady,
+        lateOnset,
+        hasAdultCriterion,
+        hasChildhoodCriterion,
+        hasImpairmentCriterion,
+        caarsProxyRuleOut,
+        perfilTDAH: result.perfilTDAH
+      };
+    }
+
+    function setClinicalLikert(sectionKey, id, value) {
+      state.motorClinico[sectionKey][id] = Number(value);
+      saveProgress();
+    }
+
+    function setClinicalCheck(sectionKey, id, checked) {
+      state.motorClinico[sectionKey][id] = Boolean(checked);
+      saveProgress();
+    }
+
+    function setClinicalCollateral(checked) {
+      state.motorClinico.colateral = Boolean(checked);
+      saveProgress();
+    }
+
+    function startTest(mode) {
+      if (mode === "restart") {
+        state.respostas = {};
+        state.etapaAtual = 0;
+      }
+      if (mode === "continue" && getAnsweredCount() === QUESTIONS.length) {
+        state.view = "result";
+      } else {
+        state.view = "stage";
+      }
+      saveProgress();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function handleAnswer(questionId, value) {
+      state.respostas[questionId] = Number(value);
+      saveProgress();
+      updateStageProgress();
+    }
+
+    function updateStageProgress() {
+      const fill = document.querySelector("[data-progress-fill]");
+      const label = document.querySelector("[data-progress-label]");
+      const answered = document.querySelector("[data-stage-answered]");
+      const nextButton = document.querySelector("[data-next-button]");
+      if (!fill || !label || !answered || !nextButton) {
+        return;
+      }
+
+      const percent = Math.round((getAnsweredCount() / QUESTIONS.length) * 100);
+      fill.style.width = percent + "%";
+      label.textContent = percent + "% concluido";
+      answered.textContent = QUESTIONS_BY_STAGE[state.etapaAtual].filter((question) => typeof state.respostas[question.id] === "number").length + "/10 respondidas";
+      nextButton.disabled = !isStageComplete(state.etapaAtual);
+    }
+
+    function goToStage(nextStage) {
+      state.etapaAtual = clampStage(nextStage);
+      saveProgress();
+      state.view = "stage";
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function finishStage() {
+      if (!isStageComplete(state.etapaAtual)) {
+        return;
+      }
+
+      if (state.etapaAtual === STAGES.length - 1) {
+        state.view = "result";
+      } else {
+        state.etapaAtual += 1;
+        state.view = "stage";
+      }
+
+      saveProgress();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderApp() {
+      destroyCharts();
+
+      if (!state.metadataReady) {
+        app.innerHTML = `
+          <section class="screen">
+            <article class="panel">
+              <div class="eyebrow">Conectando API</div>
+              <h1>Carregando estrutura do questionario</h1>
+              <p>${state.bootstrapError || `Buscando metadata em ${API_BASE_URL}.`}</p>
+              ${state.bootstrapError ? '<button class="btn btn-primary" id="retry-bootstrap">Tentar novamente</button>' : ""}
+            </article>
+          </section>
+        `;
+        if (state.bootstrapError) {
+          document.getElementById("retry-bootstrap").addEventListener("click", bootstrapApp);
+        }
+        return;
+      }
+
+      if (state.view === "result" && getAnsweredCount() === QUESTIONS.length) {
+        renderResultScreen();
+        return;
+      }
+
+      if (state.view === "stage") {
+        renderStageScreen();
+        return;
+      }
+
+      renderHomeScreen();
+    }
+
+    function renderHomeScreen() {
+      app.innerHTML = `
+        ${renderTopBar("Inicio")}
+        <section class="screen">
+          <article class="hero-card">
+            <div class="eyebrow">Autoavaliacao orientativa</div>
+            <div>
+              <h1 class="hero-title">Tracos de TDAH e autismo, organizados com clareza.</h1>
+              <p class="hero-subtitle">Uma aplicacao single-page, local e sem backend para mapear percepcoes atuais em 6 etapas, 60 perguntas, radar comparativo, ranking de dominios, recomendacoes praticas e exportacao em PDF.</p>
+            </div>
+            <div class="hero-grid">
+              <div class="warning-box">${WARNING_HTML}</div>
+              <div class="hero-side">
+                <div class="stat-tile">
+                  <span>Perguntas totais</span>
+                  <strong>60 itens</strong>
+                </div>
+                <div class="stat-tile">
+                  <span>Organizacao</span>
+                  <strong>6 etapas</strong>
+                </div>
+                <div class="stat-tile">
+                  <span>Saida final</span>
+                  <strong>Radar, ranking e PDF</strong>
+                </div>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="start-button">Iniciar</button>
+              ${hasSavedProgress() ? '<button class="btn" id="continue-button">Continuar progresso salvo</button>' : ""}
+              ${hasSavedProgress() ? '<button class="btn btn-ghost" id="restart-button">Recomecar</button>' : ""}
+            </div>
+          </article>
+          ${hasSavedProgress() ? renderSavedProgressCard() : ""}
+        </section>
+      `;
+
+      document.getElementById("start-button").addEventListener("click", () => startTest("restart"));
+      if (hasSavedProgress()) {
+        document.getElementById("continue-button").addEventListener("click", () => startTest("continue"));
+        document.getElementById("restart-button").addEventListener("click", () => startTest("restart"));
+      }
+    }
+
+    function renderSavedProgressCard() {
+      const answeredCount = getAnsweredCount();
+      const percent = Math.round((answeredCount / QUESTIONS.length) * 100);
+      const finished = answeredCount === QUESTIONS.length;
+      return `
+        <section class="saved-progress-card">
+          <div class="section-heading">
+            <div>
+              <h2>Progresso salvo</h2>
+              <p>${finished ? "Todas as respostas ja foram preenchidas. Voce pode abrir o ultimo resultado ou reiniciar do zero." : `Ha ${answeredCount} de 60 respostas registradas. O sistema retoma na etapa ${state.etapaAtual + 1}.`}</p>
+            </div>
+            <div class="range-pill">${percent}% salvo</div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${percent}%"></div></div>
+        </section>
+      `;
+    }
+
+    function renderStageScreen() {
+      const stage = STAGES[state.etapaAtual];
+      const questions = QUESTIONS_BY_STAGE[state.etapaAtual];
+      const percent = Math.round((getAnsweredCount() / QUESTIONS.length) * 100);
+      app.innerHTML = `
+        ${renderTopBar("Etapa " + (state.etapaAtual + 1))}
+        <section class="screen">
+          <div class="progress-shell">
+            <div class="progress-card">
+              <div class="progress-header">
+                <div>
+                  <strong>Etapa ${state.etapaAtual + 1} de ${STAGES.length}</strong>
+                  <span>${stage.titulo}</span>
+                </div>
+                <span data-progress-label>${percent}% concluido</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" data-progress-fill style="width:${percent}%"></div>
+              </div>
+              <div class="chip-row">
+                <div class="chip" data-stage-answered>${questions.filter((question) => typeof state.respostas[question.id] === "number").length}/10 respondidas</div>
+                <div class="chip">${getAnsweredCount()}/${QUESTIONS.length} no total</div>
+                <div class="chip">Auto-save local ativo</div>
+              </div>
+            </div>
+          </div>
+          <article class="panel stage-header">
+            <div class="eyebrow">Bloco atual</div>
+            <h1>${stage.titulo}</h1>
+            <p>${stage.descricao}</p>
+            <div class="domain-badges">
+              ${stage.dominios.map((domain) => `<span class="chip" style="color:${DOMAIN_META[domain].cor}; border-color:${alphaHex(DOMAIN_META[domain].cor, 0.35)}">${DOMAIN_META[domain].grupo} · ${DOMAIN_META[domain].nome}</span>`).join("")}
+            </div>
+          </article>
+          <section class="stage-layout">
+            <div class="question-list">
+              ${questions.map((question, index) => renderQuestionCard(question, index)).join("")}
+            </div>
+            <div class="panel">
+              <div class="stage-actions">
+                <button class="btn" id="back-button" ${state.etapaAtual === 0 ? "disabled" : ""}>Voltar</button>
+                <button class="btn btn-primary" data-next-button id="next-button" ${isStageComplete(state.etapaAtual) ? "" : "disabled"}>${state.etapaAtual === STAGES.length - 1 ? "Ver resultado" : "Proximo"}</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      `;
+
+      app.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener("change", (event) => {
+          handleAnswer(Number(event.target.dataset.questionId), Number(event.target.value));
+        });
+      });
+
+      document.getElementById("back-button").addEventListener("click", () => goToStage(state.etapaAtual - 1));
+      document.getElementById("next-button").addEventListener("click", finishStage);
+    }
+
+    function renderQuestionCard(question, index) {
+      const meta = DOMAIN_META[question.dominio];
+      return `
+        <article class="question-card">
+          <div class="question-topline">
+            <div>
+              <div class="question-index">Pergunta ${question.id} · item ${index + 1} da etapa</div>
+              <h3>${question.texto}</h3>
+            </div>
+            <span class="chip" style="color:${meta.cor}; border-color:${alphaHex(meta.cor, 0.35)}">${meta.nome}</span>
+          </div>
+          <fieldset>
+            <legend class="sr-only">Selecione a frequencia para a pergunta ${question.id}</legend>
+            <div class="likert-grid">
+              ${LIKERT_OPTIONS.map((option) => `
+                <div class="likert-option">
+                  <input
+                    type="radio"
+                    id="q-${question.id}-v-${option.value}"
+                    name="question-${question.id}"
+                    value="${option.value}"
+                    data-question-id="${question.id}"
+                    aria-label="${option.label} para a pergunta ${question.id}"
+                    ${Number(state.respostas[question.id]) === option.value ? "checked" : ""}
+                  >
+                  <label for="q-${question.id}-v-${option.value}">
+                    <span class="score">${option.value}</span>
+                    <span class="label-text">${option.label}</span>
+                  </label>
+                </div>
+              `).join("")}
+            </div>
+          </fieldset>
+        </article>
+      `;
+    }
+
+    async function renderResultScreen() {
+      const requestId = ++state.evaluationRequestId;
+      app.innerHTML = `
+        ${renderTopBar("Resultado")}
+        <section class="screen">
+          <article class="panel">
+            <div class="eyebrow">Avaliando</div>
+            <h1>Consultando a API</h1>
+            <p>Consolidando resultado, sintese clinica e encaminhamento diretamente no backend.</p>
+          </article>
+        </section>
+      `;
+
+      try {
+        const evaluation = await evaluateCurrentState();
+        if (requestId !== state.evaluationRequestId || state.view !== "result") {
+          return;
+        }
+
+        const result = evaluation.results;
+        const clinicalReport = evaluation.clinicalReport;
+        const executiveSummary = evaluation.executiveSummary;
+        const clinicalDecision = evaluation.clinicalDecision;
+        const tdahRange = result.rangeTDAH || getRange(result.perfilTDAH);
+        const autismRange = result.rangeAutista || getRange(result.perfilAutista);
+        const topThree = Array.isArray(result.topThree) && result.topThree.length ? result.topThree : result.ranking.slice(0, 3);
+        const remaining = Array.isArray(result.remainingDomains) ? result.remainingDomains : result.ranking.slice(3);
+        const showAudhd = Boolean(result.showAudhd);
+        const generatedAt = formatDateTime(new Date());
+
+        app.innerHTML = `
+          ${renderTopBar("Resultado")}
+          <section id="result-export" class="results-shell">
+            <article class="result-document-header">
+              <span class="document-kicker">Relatorio orientativo</span>
+              <div class="document-headline">
+                <h1>Autoavaliacao de tracos de TDAH e autismo com sintese clinica complementar</h1>
+                <p>Documento visual de uso pessoal com leitura fenomenologica, indicadores agregados, dominios mais salientes e uma sintese tecnica complementar de TDAH organizada para apoiar conversa clinica posterior, nunca para substituir diagnostico profissional.</p>
+              </div>
+              <div class="document-meta-grid">
+                <div class="document-meta-card">
+                  <span>Gerado em</span>
+                  <strong>${generatedAt}</strong>
+                </div>
+                <div class="document-meta-card">
+                  <span>Estrutura base</span>
+                  <strong>${QUESTIONS.length} perguntas em ${STAGES.length} etapas</strong>
+                </div>
+                <div class="document-meta-card">
+                  <span>Camada complementar</span>
+                  <strong>Sintese clinica TDAH incluida</strong>
+                </div>
+                <div class="document-meta-card">
+                  <span>Uso correto</span>
+                  <strong>Ponto de partida para entrevista profissional</strong>
+                </div>
+              </div>
+            </article>
+            <div class="results-hero">
+              <div class="warning-box">${WARNING_HTML}</div>
+              <div class="results-metrics">
+                ${renderMetricCard("Perfil TDAH", result.perfilTDAH, tdahRange, "rgba(58, 160, 255, 0.35)", "rgba(58, 160, 255, 0.14)")}
+                ${renderMetricCard("Perfil Autista", result.perfilAutista, autismRange, "rgba(108, 123, 255, 0.35)", "rgba(108, 123, 255, 0.14)")}
+              </div>
+              ${showAudhd ? `
+                <div class="audhd-box">
+                  <strong>Possivel perfil combinado (AuDHD)</strong>
+                  <p>Os dois indicadores agregados ficaram acima de 51%. Isso nao e diagnostico, mas pode indicar coexistencia de tracos de TDAH e autismo. Vale levar este resultado como ponto de partida para uma conversa com profissional qualificado.</p>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="chart-grid">
+              <article class="chart-card">
+                <div class="section-heading">
+                  <div>
+                    <h3>Mapa radar dos 10 dominios</h3>
+                    <p>Visualizacao comparativa dos percentuais em cada eixo, de 0 a 100.</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="radar-chart"></canvas></div>
+              </article>
+              <article class="chart-card">
+                <div class="section-heading">
+                  <div>
+                    <h3>Ranking de dominios</h3>
+                    <p>Ordenado do maior para o menor percentual, preservando a cor semantica de cada dominio.</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="ranking-chart"></canvas></div>
+              </article>
+            </div>
+
+            <section class="screen">
+              <div class="section-heading">
+                <div>
+                  <h2>Top 3 dominios</h2>
+                  <p>Os tres blocos mais altos aparecem com descricao contextual e 2 a 3 sugestoes praticas.</p>
+                </div>
+              </div>
+              <div class="top-domains-grid">
+                ${topThree.map((item, index) => renderTopDomainCard(item, index + 1)).join("")}
+              </div>
+            </section>
+
+            <section class="screen">
+              <div class="section-heading">
+                <div>
+                  <h2>Demais dominios</h2>
+                  <p>Todos os dominios restantes continuam visiveis com faixa interpretativa e uma sugestao central.</p>
+                </div>
+              </div>
+              <div class="domain-grid">
+                ${remaining.map((item) => renderDomainCard(item)).join("")}
+              </div>
+            </section>
+
+            ${renderClinicalMotorSection(clinicalReport, executiveSummary, clinicalDecision)}
+          </section>
+
+          <section class="panel">
+            <div class="footer-actions">
+              <button class="btn btn-warning" id="export-pdf">Exportar PDF</button>
+              <button class="btn" id="redo-test">Refazer teste</button>
+              <button class="btn btn-ghost" id="back-home">Voltar ao inicio</button>
+            </div>
+            <p class="muted">O PDF inclui capa documental, data/hora, indicadores agregados, graficos, ranking, dominios, sintese clinica complementar e aviso metodologico no rodape.</p>
+          </section>
+        `;
+
+        renderCharts(result);
+
+        document.getElementById("redo-test").addEventListener("click", clearProgress);
+        document.getElementById("back-home").addEventListener("click", () => {
+          state.view = "home";
+          renderApp();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        document.getElementById("export-pdf").addEventListener("click", exportPdf);
+        bindClinicalMotorEvents();
+      } catch (error) {
+        if (requestId !== state.evaluationRequestId || state.view !== "result") {
+          return;
+        }
+        app.innerHTML = `
+          ${renderTopBar("Resultado")}
+          <section class="screen">
+            <article class="panel">
+              <div class="eyebrow">Falha na API</div>
+              <h1>Nao foi possivel montar o resultado</h1>
+              <p>${error && error.message ? error.message : "Erro ao consultar a API."}</p>
+              <div class="footer-actions">
+                <button class="btn btn-primary" id="retry-result">Tentar novamente</button>
+                <button class="btn btn-ghost" id="back-home">Voltar ao inicio</button>
+              </div>
+            </article>
+          </section>
+        `;
+        document.getElementById("retry-result").addEventListener("click", renderResultScreen);
+        document.getElementById("back-home").addEventListener("click", () => {
+          state.view = "home";
+          renderApp();
+        });
+      }
+    }
+
+    function renderMetricCard(title, value, range, borderColor, backgroundGlow) {
+      return `
+        <article class="metric-card" style="border-color:${borderColor}; background: linear-gradient(180deg, ${backgroundGlow}, rgba(19, 19, 22, 0.98));">
+          <span class="label">${title}</span>
+          <div class="metric-value">${value}%</div>
+          <span class="range-pill">${range.rotulo}</span>
+          <p class="metric-message">${range.mensagem}</p>
+        </article>
+      `;
+    }
+
+    function renderTopDomainCard(item, rank) {
+      const meta = DOMAIN_META[item.domain];
+      const range = getRange(item.pct);
+      return `
+        <article class="top-domain-card" style="border-color:${alphaHex(meta.cor, 0.38)}; background: linear-gradient(180deg, ${alphaHex(meta.cor, 0.18)}, rgba(19, 19, 22, 0.98));">
+          <span class="badge">Top ${rank}</span>
+          <div class="domain-head">
+            <div>
+              <h3>${meta.nome}</h3>
+              <p class="muted">${meta.grupo}</p>
+            </div>
+            <div class="domain-icon" style="color:${meta.cor}">${meta.icone}</div>
+          </div>
+          <div class="domain-value" style="color:${meta.cor}">${item.pct}%</div>
+          <span class="range-pill">${range.rotulo}</span>
+          <p class="domain-description">${meta.descricao}</p>
+          <ul class="suggestion-list">
+            ${meta.sugestoes.slice(0, 3).map((suggestion) => `<li>${suggestion}</li>`).join("")}
+          </ul>
+        </article>
+      `;
+    }
+
+    function renderDomainCard(item) {
+      const meta = DOMAIN_META[item.domain];
+      const range = getRange(item.pct);
+      return `
+        <article class="domain-card" style="border-color:${alphaHex(meta.cor, 0.25)}">
+          <div class="domain-mini-line">
+            <strong>${meta.nome}</strong>
+            <span style="color:${meta.cor}; font-weight:700">${item.pct}%</span>
+          </div>
+          <span class="range-pill">${range.rotulo}</span>
+          <p>${meta.descricao}</p>
+          <p><strong>Sugestao pratica:</strong> ${meta.sugestoes[0]}</p>
+        </article>
+      `;
+    }
+
+    function renderClinicalMotorSection(clinicalReport, executiveSummary, clinicalDecision) {
+      return `
+        <section class="screen">
+          <div class="section-heading">
+            <div>
+              <h2>Motor complementar TDAH</h2>
+              <p>Camada de leitura tecnica complementar baseada em rastreio tipo ASRS, porta de aprofundamento inspirada na DIVA-5, verificacao BAARS-like de validade/SCT, filtros de comorbidade e observacoes semanticas em PT-BR. A funcao aqui e organizar o raciocinio, nao concluir diagnostico.</p>
+            </div>
+          </div>
+          <div id="executive-summary-slot">${renderExecutiveSummary(executiveSummary)}</div>
+          <div class="clinical-grid report-mode">
+            <article class="panel clinical-block">
+              <span class="report-divider-title">Base documental</span>
+              <div>
+                <h3>Historico antes dos 12 anos</h3>
+                <p>Esta parte ancora o criterio retrospectivo do DSM-5-TR e ajuda a decidir se o rastreio atual faz sentido como quadro neurodesenvolvimental persistente.</p>
+              </div>
+              <div class="clinical-list">
+                ${renderClinicalLikertItems("infancia", CLINICAL_MOTOR.infancia)}
+              </div>
+            </article>
+
+            <article class="panel clinical-block">
+              <span class="report-divider-title">Dimensao cognitiva</span>
+              <div>
+                <h3>Tempo cognitivo lento / SCT</h3>
+                <p>Proxy inspirado na BAARS-IV para lentidao cognitiva, nevoa mental, devaneio e desengajamento passivo.</p>
+              </div>
+              <div class="clinical-list">
+                ${renderClinicalLikertItems("sct", CLINICAL_MOTOR.sct)}
+              </div>
+            </article>
+
+            <article class="panel clinical-block">
+              <span class="report-divider-title">Impacto e exclusao</span>
+              <div>
+                <h3>Prejuizo e cautelas clinicas</h3>
+                <p>A decisao segura precisa de prejuizo funcional em pelo menos 2 areas, alem de cautela com depressao, ansiedade, TPL, substancias e inicio tardio.</p>
+              </div>
+              <div>
+                <strong>Areas com prejuizo funcional relevante</strong>
+                <div class="clinical-checklist">
+                  ${renderClinicalChecks("prejuizo", CLINICAL_MOTOR.prejuizo)}
+                </div>
+              </div>
+              <div>
+                <strong>Red flags e filtros de falso positivo</strong>
+                <div class="clinical-checklist">
+                  ${renderClinicalChecks("cautelas", CLINICAL_MOTOR.cautelas)}
+                </div>
+              </div>
+              <label class="check-item">
+                <input type="checkbox" id="clinical-collateral" ${state.motorClinico.colateral ? "checked" : ""}>
+                <span>
+                  Ha informante colateral confiavel (pais, parceiro(a), familiar)?
+                  <small>Quando presente, aumenta a confianca do bloco retrospectivo e reduz vies de memoria.</small>
+                </span>
+              </label>
+            </article>
+
+            <article class="panel clinical-block">
+              <span class="report-divider-title">Parecer e conduta</span>
+              <div>
+                <h3>Consistencia e sintese do motor</h3>
+                <p>Itens extremos ajudam a rastrear impressao negativa, super-relato ou sofrimento descrito de forma pouco verossimil. A sintese abaixo cruza o quiz principal com o modulo complementar em formato de parecer orientativo.</p>
+              </div>
+              <div class="clinical-list">
+                ${renderClinicalLikertItems("consistencia", CLINICAL_MOTOR.consistencia)}
+              </div>
+              <div id="clinical-report-slot">
+                ${renderClinicalDecisionReport(clinicalReport, clinicalDecision)}
+              </div>
+            </article>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderExecutiveSummary(summary) {
+      return `
+        <article class="executive-summary-card">
+          <span class="report-divider-title">Sumario executivo</span>
+          <h3>Leitura sintetica para abertura do laudo orientativo</h3>
+          <div class="summary-grid">
+            <div class="summary-cell">
+              <span>Conclusao primaria</span>
+              <strong>${summary.conclusaoPrimaria}</strong>
+            </div>
+            <div class="summary-cell">
+              <span>Risco atual</span>
+              <strong>${summary.riscoAtual}</strong>
+            </div>
+            <div class="summary-cell">
+              <span>Prejuizo funcional</span>
+              <strong>${summary.prejuizoFuncional}</strong>
+            </div>
+            <div class="summary-cell">
+              <span>Validade / cautela</span>
+              <strong>${summary.validadeCautela}</strong>
+            </div>
+          </div>
+          <div class="summary-body">
+            <p>${summary.descricao}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderClinicalLikertItems(sectionKey, items) {
+      return items.map((item) => `
+        <div class="clinical-item">
+          <strong>${item.texto}</strong>
+          <div class="clinical-scale">
+            ${LIKERT_OPTIONS.map((option) => `
+              <div>
+                <input
+                  type="radio"
+                  id="${sectionKey}-${item.id}-${option.value}"
+                  name="${sectionKey}-${item.id}"
+                  value="${option.value}"
+                  data-clinical-type="likert"
+                  data-clinical-section="${sectionKey}"
+                  data-clinical-id="${item.id}"
+                  ${Number(state.motorClinico[sectionKey][item.id]) === option.value ? "checked" : ""}
+                >
+                <label for="${sectionKey}-${item.id}-${option.value}">${option.label}</label>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderClinicalChecks(sectionKey, items) {
+      return items.map((item) => `
+        <label class="check-item">
+          <input
+            type="checkbox"
+            data-clinical-type="check"
+            data-clinical-section="${sectionKey}"
+            data-clinical-id="${item.id}"
+            ${state.motorClinico[sectionKey][item.id] ? "checked" : ""}
+          >
+          <span>
+            ${item.titulo}
+            <small>${item.descricao}</small>
+          </span>
+        </label>
+      `).join("");
+    }
+
+    function renderClinicalDecisionReport(report, decision) {
+      const primaryTone = report.divaReady ? "status-ok" : report.asrsPositive ? "status-warn" : "status-info";
+      const asrsTone = "status-" + report.asrsRisk.tone;
+      const validityTone = report.validityAlert || report.negativeImpression ? "status-danger" : "status-ok";
+      return `
+        <div class="report-stack">
+          <article class="opinion-card">
+            <h3>${decision.opinionTitle}</h3>
+            <div class="status-line">
+              <span class="status-pill ${asrsTone}">ASRS-like: ${report.asrsProxyRaw}/24 · ${report.asrsRisk.rotulo}</span>
+              <span class="status-pill ${primaryTone}">Perfil TDAH principal: ${report.perfilTDAH}%</span>
+              <span class="status-pill ${report.divaReady ? "status-ok" : "status-info"}">Encaminhamento DIVA-5: ${report.divaReady ? "sugerido" : "a qualificar"}</span>
+            </div>
+            <p>${decision.nextStep}</p>
+          </article>
+
+          <article class="report-card">
+            <strong>1. Impressao de rastreio atual</strong>
+            <p>O screener derivado mostrou <strong>${report.asrsProxyRaw}/24</strong>, classificado como <strong>${report.asrsRisk.rotulo.toLowerCase()}</strong>. ${report.asrsRisk.detalhe}</p>
+            <div class="report-grid-2">
+              <div class="report-note">
+                <span>Desatencao atual</span>
+                <strong>${report.adultInattentionCount} marcadores acima do limiar clinico orientativo</strong>
+              </div>
+              <div class="report-note">
+                <span>Hiperatividade / impulsividade atual</span>
+                <strong>${report.adultHyperImpCount} marcadores acima do limiar clinico orientativo</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card">
+            <strong>2. Sustentacao longitudinal e prejuizo funcional</strong>
+            <div class="status-line">
+              <span class="status-pill ${report.hasChildhoodCriterion ? "status-ok" : "status-info"}">Infancia: ${report.childhoodCount}/9</span>
+              <span class="status-pill ${report.hasImpairmentCriterion ? "status-ok" : "status-info"}">Prejuizo em ${report.impairmentCount} areas</span>
+              <span class="status-pill ${report.collateral ? "status-ok" : "status-warn"}">Informante colateral ${report.collateral ? "presente" : "ausente"}</span>
+            </div>
+            <p>${report.hasChildhoodCriterion ? "Os achados retrospectivos oferecem sustentacao orientativa para a existencia de sintomas antes dos 12 anos, o que fortalece a compatibilidade com criterio neurodesenvolvimental." : "A sustentacao retrospectiva ficou insuficiente neste momento; isso enfraquece a leitura favoravel a TDAH persistente e pede entrevista mais detalhada."}</p>
+            <p>${report.hasImpairmentCriterion ? "Ha registro de prejuizo funcional em duas ou mais areas, o que favorece relevancia clinica do sofrimento descrito." : "O prejuizo funcional ainda nao alcança duas areas documentadas, reduzindo a robustez de uma leitura orientativa mais forte."}</p>
+            <p>${report.lateOnset ? "Foi marcado inicio exclusivamente tardio dos sintomas, o que exige cautela importante e aumenta a necessidade de descartar transtornos de humor, ansiedade, efeitos de substancias ou fatores contextuais." : "Nao houve indicio de inicio exclusivamente tardio neste modulo."}</p>
+          </article>
+
+          <article class="report-card">
+            <strong>3. Validade de sintomas, consistencia e SCT</strong>
+            <div class="status-line">
+              <span class="status-pill ${validityTone}">BAARS-like total: ${report.baarsProxyTotal}/108</span>
+              <span class="status-pill ${validityTone}">SCT: ${report.sctRaw}/36</span>
+              <span class="status-pill ${report.negativeImpression ? "status-danger" : "status-ok"}">Consistencia: ${report.consistencyMean.toFixed(1)}</span>
+            </div>
+            <p>${decision.validityText}</p>
+            <p>${decision.consistencyText}</p>
+          </article>
+
+          <article class="report-card">
+            <strong>4. Cautelas diagnosticas e limites metodologicos</strong>
+            <ul>
+              <li><strong>Cautelas registradas:</strong> ${decision.cautionText}</li>
+              <li><strong>Camada normativa / rule-out:</strong> ${decision.caarsText}</li>
+              <li><strong>Semantica linguistica:</strong> ${decision.semanticText}</li>
+              <li><strong>Limite metodologico:</strong> ${decision.methodologicalLimit}</li>
+            </ul>
+          </article>
+
+          <article class="recommendation-card">
+            <h3>${decision.referralTitle}</h3>
+            <ul class="recommendation-list">
+              ${decision.referralItems.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </article>
+        </div>
+      `;
+    }
+
+    function getClinicalOpinionTitle(report) {
+      if (report.divaReady) {
+        return "Parecer orientativo: criterios de aprofundamento clinico presentes";
+      }
+      if (report.asrsPositive) {
+        return "Parecer orientativo: rastreio positivo com necessidade de qualificacao clinica";
+      }
+      return "Parecer orientativo: rastreio atual sem sustentacao forte para TDAH";
+    }
+
+    function getClinicalNextStep(report) {
+      if (report.divaReady) {
+        return "O conjunto de achados e compativel com encaminhamento para entrevista estruturada DIVA-5 conduzida por profissional habilitado, pois ha triagem positiva, carga sintomatica atual relevante, suporte retrospectivo anterior aos 12 anos e registro de prejuizo funcional em duas ou mais areas.";
+      }
+      if (report.asrsPositive) {
+        return "Ha sinal de rastreio positivo no eixo atual, porem ainda sem robustez suficiente para inferencia orientativa mais forte. O caso pede entrevista clinica, refinamento do historico longitudinal e exclusao sistematica de explicacoes concorrentes.";
+      }
+      return "Os indicadores derivados deste modulo nao sustentam, neste momento, um padrao forte de TDAH do ponto de vista do rastreio. Persistindo sofrimento clinico, vale ampliar investigacao para comorbidades, fatores contextuais e outras hipoteses diferenciais.";
+    }
+
+    function getClinicalValidityText(report) {
+      return report.validityAlert
+        ? "A combinacao de carga TDAH elevada com escore SCT alto ativa uma ressalva tecnica de validade dos sintomas, recomendando entrevista mais cuidadosa, triangulacao com informantes e leitura prudente do autorrelato."
+        : "Nao foi observada, neste preenchimento, a combinacao classica de alerta BAARS-like entre carga TDAH elevada e SCT alto.";
+    }
+
+    function getClinicalConsistencyText(report) {
+      return report.negativeImpression
+        ? "Os itens de consistencia ficaram elevados, sugerindo impressao negativa, possivel dramatizacao do quadro ou descricao de sofrimento que precisa ser qualificada em entrevista."
+        : "Os itens de consistencia nao sugerem, por enquanto, impressao negativa marcante.";
+    }
+
+    function getClinicalCautionText(report) {
+      return report.cautionFlags.length
+        ? report.cautionFlags.map((item) => item.titulo).join(", ")
+        : "Nenhuma cautela adicional marcada neste modulo.";
+    }
+
+    function getClinicalCaarsText(report) {
+      return report.caarsProxyRuleOut
+        ? "Sem indicios fortes no proxy atual; em um fluxo normativo CAARS 2 isso favoreceria rule-out, mas T-scores reais dependem de normas por idade e sexo."
+        : "A camada CAARS 2 fica apenas parcialmente operacional aqui: a logica de dimensao foi incorporada, mas T-scores verdadeiros exigem tabela normativa externa.";
+    }
+
+    function buildClinicalReferralItems(report) {
+      if (report.divaReady) {
+        return [
+          "Levar este resultado para entrevista estruturada DIVA-5 com profissional habilitado.",
+          "Triangular o historico com informante colateral, especialmente para sintomas anteriores aos 12 anos.",
+          "Documentar exemplos concretos de prejuizo funcional em trabalho, casa e relacoes.",
+          "Manter cautela com interpretacao de SCT alto e confirmar validade do autorrelato em entrevista."
+        ];
+      }
+      if (report.asrsPositive) {
+        return [
+          "Nao concluir TDAH apenas pelo rastreio positivo; aprofundar entrevista clinica e historia longitudinal.",
+          "Revisar criterios de infancia, prejuizo funcional e hipoteses diferenciais antes de qualquer inferencia.",
+          "Investigar humor, ansiedade, substancias e padroes interpessoais que possam mimetizar o quadro."
+        ];
+      }
+      return [
+        "Interpretar o resultado atual como nao confirmatorio para TDAH no plano orientativo.",
+        "Se o sofrimento funcional persistir, ampliar investigacao para comorbidades, estresse cronico, sono, humor e contexto.",
+        "Considerar reavaliacao posterior caso haja mudanca clinica relevante ou nova documentacao historica."
+      ];
+    }
+
+    function bindClinicalMotorEvents() {
+      app.querySelectorAll('[data-clinical-type="likert"]').forEach((input) => {
+        input.addEventListener("change", (event) => {
+          const target = event.target;
+          setClinicalLikert(target.dataset.clinicalSection, target.dataset.clinicalId, target.value);
+          refreshClinicalReport();
+        });
+      });
+
+      app.querySelectorAll('[data-clinical-type="check"]').forEach((input) => {
+        input.addEventListener("change", (event) => {
+          const target = event.target;
+          setClinicalCheck(target.dataset.clinicalSection, target.dataset.clinicalId, target.checked);
+          refreshClinicalReport();
+        });
+      });
+
+      const collateralInput = document.getElementById("clinical-collateral");
+      if (collateralInput) {
+        collateralInput.addEventListener("change", (event) => {
+          setClinicalCollateral(event.target.checked);
+          refreshClinicalReport();
+        });
+      }
+    }
+
+    async function refreshClinicalReport() {
+      const slot = document.getElementById("clinical-report-slot");
+      const summarySlot = document.getElementById("executive-summary-slot");
+      if (!slot || !summarySlot) {
+        return;
+      }
+      slot.innerHTML = `<article class="report-card"><p>Atualizando parecer clinico pela API...</p></article>`;
+      try {
+        const evaluation = await evaluateCurrentState();
+        summarySlot.innerHTML = renderExecutiveSummary(evaluation.executiveSummary);
+        slot.innerHTML = renderClinicalDecisionReport(evaluation.clinicalReport, evaluation.clinicalDecision);
+      } catch (error) {
+        slot.innerHTML = `
+          <article class="report-card">
+            <strong>Falha na atualizacao clinica</strong>
+            <p>${error && error.message ? error.message : "Nao foi possivel atualizar o parecer clinico."}</p>
+          </article>
+        `;
+      }
+    }
+
+    function renderCharts(result) {
+      const radarCanvas = document.getElementById("radar-chart");
+      const rankingCanvas = document.getElementById("ranking-chart");
+      if (!radarCanvas || !rankingCanvas) {
+        return;
+      }
+
+      const domains = Object.keys(DOMAIN_META);
+      chartState.radar = new Chart(radarCanvas, {
+        type: "radar",
+        data: {
+          labels: domains.map((domain) => DOMAIN_META[domain].curto),
+          datasets: [{
+            label: "Percentual por dominio",
+            data: domains.map((domain) => result.pct[domain]),
+            borderColor: "#6c7bff",
+            backgroundColor: "rgba(108, 123, 255, 0.18)",
+            pointBackgroundColor: domains.map((domain) => DOMAIN_META[domain].cor),
+            pointBorderColor: "#ffffff",
+            pointRadius: 4,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: {
+                color: "#f2f2f5"
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 20,
+                color: "#9a9aa5",
+                backdropColor: "transparent"
+              },
+              grid: {
+                color: "rgba(255,255,255,0.08)"
+              },
+              angleLines: {
+                color: "rgba(255,255,255,0.08)"
+              },
+              pointLabels: {
+                color: "#f2f2f5",
+                font: {
+                  size: 12,
+                  weight: 600
+                }
+              }
+            }
+          }
+        }
+      });
+
+      chartState.ranking = new Chart(rankingCanvas, {
+        type: "bar",
+        data: {
+          labels: result.ranking.map((item) => DOMAIN_META[item.domain].curto),
+          datasets: [{
+            data: result.ranking.map((item) => item.pct),
+            backgroundColor: result.ranking.map((item) => DOMAIN_META[item.domain].cor),
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          maintainAspectRatio: false,
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              ticks: {
+                color: "#9a9aa5"
+              },
+              grid: {
+                color: "rgba(255,255,255,0.08)"
+              }
+            },
+            y: {
+              ticks: {
+                color: "#f2f2f5",
+                font: {
+                  weight: 600
+                }
+              },
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function destroyCharts() {
+      if (chartState.radar) {
+        chartState.radar.destroy();
+        chartState.radar = null;
+      }
+      if (chartState.ranking) {
+        chartState.ranking.destroy();
+        chartState.ranking = null;
+      }
+    }
+
+    async function exportPdf() {
+      if (typeof html2canvas === "undefined" || typeof window.jspdf === "undefined") {
+        return;
+      }
+
+      const button = document.getElementById("export-pdf");
+      button.disabled = true;
+      button.textContent = "Gerando PDF...";
+      let exportRoot = null;
+
+      try {
+        const evaluation = await evaluateCurrentState();
+        const result = evaluation.results;
+        const clinicalReport = evaluation.clinicalReport;
+        const executiveSummary = evaluation.executiveSummary;
+        const clinicalDecision = evaluation.clinicalDecision;
+        const pdfCharts = await generatePdfChartImages(result);
+        const radarImage = pdfCharts.radarImage;
+        const rankingImage = pdfCharts.rankingImage;
+        exportRoot = createPdfExportRoot(result, clinicalReport, executiveSummary, clinicalDecision, { radarImage, rankingImage });
+        document.body.appendChild(exportRoot);
+        const pages = Array.from(exportRoot.querySelectorAll(".pdf-page"));
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: "p",
+          unit: "mm",
+          format: "a4",
+          compress: true
+        });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const now = new Date();
+        const stamp = formatDate(now, "");
+        for (let page = 0; page < pages.length; page += 1) {
+          const pageCanvas = await html2canvas(pages[page], {
+            scale: 1.45,
+            backgroundColor: "#fcfaf5",
+            useCORS: true
+          });
+          const pageImage = pageCanvas.toDataURL("image/jpeg", 0.82);
+          if (page > 0) {
+            pdf.addPage();
+          }
+          pdf.addImage(pageImage, "JPEG", 0, 0, pageWidth, pageHeight, undefined, "MEDIUM");
+        }
+
+        pdf.save(`autoavaliacao-tdah-autismo-${stamp}.pdf`);
+      } catch (error) {
+        alert("Nao foi possivel gerar o PDF neste navegador.");
+      } finally {
+        if (exportRoot && exportRoot.parentNode) {
+          exportRoot.parentNode.removeChild(exportRoot);
+        }
+        button.disabled = false;
+        button.textContent = "Exportar PDF";
+      }
+    }
+
+    function formatDate(date, separator = "-") {
+      const year = String(date.getFullYear());
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return [year, month, day].join(separator);
+    }
+
+    function formatDateTime(date) {
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = String(date.getFullYear());
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${day}/${month}/${year} ${hours}:${minutes}`;
+    }
+
+    function createPdfExportRoot(result, report, executiveSummary, clinicalDecision, chartImages) {
+      const root = document.createElement("div");
+      root.className = "pdf-export-root";
+      root.innerHTML = renderPdfDocument(result, report, executiveSummary, clinicalDecision, chartImages);
+      return root;
+    }
+
+    async function generatePdfChartImages(result) {
+      const radarCanvas = document.createElement("canvas");
+      radarCanvas.width = 1400;
+      radarCanvas.height = 1100;
+      const rankingCanvas = document.createElement("canvas");
+      rankingCanvas.width = 1400;
+      rankingCanvas.height = 1100;
+
+      paintCanvasBackground(radarCanvas, "#fffdfa");
+      paintCanvasBackground(rankingCanvas, "#fffdfa");
+
+      const domains = Object.keys(DOMAIN_META);
+      const radarChart = new Chart(radarCanvas, {
+        type: "radar",
+        data: {
+          labels: domains.map((domain) => DOMAIN_META[domain].curto),
+          datasets: [{
+            label: "Percentual por dominio",
+            data: domains.map((domain) => result.pct[domain]),
+            borderColor: "#6476f6",
+            backgroundColor: "rgba(100, 118, 246, 0.16)",
+            pointBackgroundColor: domains.map((domain) => DOMAIN_META[domain].cor),
+            pointBorderColor: "#ffffff",
+            pointRadius: 5,
+            pointHoverRadius: 5,
+            borderWidth: 3
+          }]
+        },
+        options: {
+          animation: false,
+          responsive: false,
+          maintainAspectRatio: false,
+          devicePixelRatio: 1,
+          plugins: {
+            legend: {
+              labels: {
+                color: "#4f5b71",
+                font: {
+                  size: 18,
+                  weight: 700
+                },
+                boxWidth: 26
+              }
+            }
+          },
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: {
+                stepSize: 20,
+                color: "#6f7890",
+                backdropColor: "transparent",
+                font: {
+                  size: 16,
+                  weight: 600
+                }
+              },
+              grid: {
+                color: "rgba(92, 105, 132, 0.18)"
+              },
+              angleLines: {
+                color: "rgba(92, 105, 132, 0.14)"
+              },
+              pointLabels: {
+                color: "#4b5568",
+                font: {
+                  size: 18,
+                  weight: 700
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const rankingChart = new Chart(rankingCanvas, {
+        type: "bar",
+        data: {
+          labels: result.ranking.map((item) => DOMAIN_META[item.domain].curto),
+          datasets: [{
+            data: result.ranking.map((item) => item.pct),
+            backgroundColor: result.ranking.map((item) => DOMAIN_META[item.domain].cor),
+            borderRadius: 14,
+            borderSkipped: false,
+            barThickness: 34
+          }]
+        },
+        options: {
+          animation: false,
+          responsive: false,
+          maintainAspectRatio: false,
+          devicePixelRatio: 1,
+          indexAxis: "y",
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              ticks: {
+                color: "#6b7489",
+                font: {
+                  size: 16,
+                  weight: 600
+                }
+              },
+              grid: {
+                color: "rgba(92, 105, 132, 0.12)"
+              },
+              border: {
+                color: "rgba(92, 105, 132, 0.12)"
+              }
+            },
+            y: {
+              ticks: {
+                color: "#445065",
+                font: {
+                  size: 18,
+                  weight: 700
+                }
+              },
+              grid: {
+                display: false
+              },
+              border: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+
+      radarChart.update("none");
+      rankingChart.update("none");
+
+      const radarImage = radarCanvas.toDataURL("image/png");
+      const rankingImage = rankingCanvas.toDataURL("image/png");
+
+      radarChart.destroy();
+      rankingChart.destroy();
+
+      return { radarImage, rankingImage };
+    }
+
+    function paintCanvasBackground(canvas, color) {
+      const context = canvas.getContext("2d");
+      context.save();
+      context.fillStyle = color;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.restore();
+    }
+
+    function renderPdfDocument(result, report, executiveSummary, clinicalDecision, chartImages) {
+      const totalPages = 5;
+      const tdahRange = result.rangeTDAH || getRange(result.perfilTDAH);
+      const autismRange = result.rangeAutista || getRange(result.perfilAutista);
+      const topThree = result.ranking.slice(0, 3);
+      const generatedAt = formatDateTime(new Date());
+      const cautionText = clinicalDecision.cautionText;
+      const caarsText = clinicalDecision.caarsText;
+      const referralItems = clinicalDecision.referralItems;
+      const domainRows = result.ranking.map((item) => {
+        const meta = DOMAIN_META[item.domain];
+        const range = item.range || getRange(item.pct);
+        return `
+          <tr>
+            <td>${meta.nome}</td>
+            <td>${meta.grupo}</td>
+            <td>${item.pct}%</td>
+            <td>${range.rotulo}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        ${renderPdfPageFrame(1, totalPages, "Capa e sintese", `
+          <div class="pdf-title-block">
+            <h1>Autoavaliacao de tracos de TDAH e autismo</h1>
+            <p>Relatorio orientativo com resultados agregados, leitura dimensional e sintese clinica complementar estruturada para apoio de conversa profissional posterior.</p>
+          </div>
+          <div class="pdf-grid-4">
+            <div class="pdf-stat"><span>Gerado em</span><strong>${generatedAt}</strong></div>
+            <div class="pdf-stat"><span>Perfil TDAH</span><strong>${result.perfilTDAH}% · ${tdahRange.rotulo}</strong></div>
+            <div class="pdf-stat"><span>Perfil Autista</span><strong>${result.perfilAutista}% · ${autismRange.rotulo}</strong></div>
+            <div class="pdf-stat"><span>ASRS-like</span><strong>${report.asrsProxyRaw}/24 · ${report.asrsRisk.rotulo}</strong></div>
+          </div>
+          <div class="pdf-panel">
+            <div class="pdf-section-title">Sumario executivo</div>
+            <p class="pdf-body-copy">${executiveSummary.conclusaoPrimaria}</p>
+            <p class="pdf-body-copy">${clinicalDecision.nextStep}</p>
+          </div>
+          <div class="pdf-grid-2">
+            <div class="pdf-note"><span>Sustentacao infantil</span><strong>${report.childhoodCount}/9 marcadores retrospectivos acima do limiar.</strong></div>
+            <div class="pdf-note"><span>Prejuizo funcional</span><strong>${report.impairmentCount} area(s) documentadas com impacto relevante.</strong></div>
+            <div class="pdf-note"><span>Validade / SCT</span><strong>${clinicalDecision.validityText}</strong></div>
+            <div class="pdf-note"><span>Cautelas</span><strong>${cautionText}</strong></div>
+          </div>
+          <div class="pdf-panel">
+            <div class="pdf-section-title">Aviso metodologico</div>
+            <p class="pdf-body-copy">Este documento nao estabelece diagnostico. Trata-se de uma organizacao orientativa do autorrelato atual, a ser qualificada em entrevista profissional e, quando necessario, por instrumentos licenciados e informantes colaterais.</p>
+          </div>
+        `)}
+
+        ${renderPdfPageFrame(2, totalPages, "Visualizacoes", `
+          <div class="pdf-title-block">
+            <h2>Visualizacao dos dominios</h2>
+            <p>Apresentacao grafica consolidada dos eixos avaliados no instrumento principal.</p>
+          </div>
+          <div class="pdf-grid-2">
+            <div class="pdf-chart-box">
+              <div class="pdf-section-title">Radar dos 10 dominios</div>
+              ${chartImages.radarImage ? `<img src="${chartImages.radarImage}" alt="Radar dos dominios">` : `<div class="pdf-body-copy">Grafico radar indisponivel.</div>`}
+            </div>
+            <div class="pdf-chart-box">
+              <div class="pdf-section-title">Ranking de dominios</div>
+              ${chartImages.rankingImage ? `<img src="${chartImages.rankingImage}" alt="Ranking dos dominios">` : `<div class="pdf-body-copy">Grafico de ranking indisponivel.</div>`}
+            </div>
+          </div>
+          <div class="pdf-panel">
+            <div class="pdf-section-title">Dominios mais salientes</div>
+            <ul class="pdf-list">
+              ${topThree.map((item, index) => {
+                const meta = DOMAIN_META[item.domain];
+                const range = item.range || getRange(item.pct);
+                return `<li><span class="pdf-accent">Top ${index + 1} - ${meta.nome}:</span> ${item.pct}% · ${range.rotulo}. ${meta.descricao}</li>`;
+              }).join("")}
+            </ul>
+          </div>
+        `)}
+
+        ${renderPdfPageFrame(3, totalPages, "Tabela dimensional", `
+          <div class="pdf-title-block">
+            <h2>Tabela de dominios e faixas</h2>
+            <p>Quadro resumido para leitura rapida dos dez dominios avaliados.</p>
+          </div>
+          <div class="pdf-panel">
+            <table class="pdf-domain-table">
+              <thead>
+                <tr>
+                  <th>Dominio</th>
+                  <th>Grupo</th>
+                  <th>Percentual</th>
+                  <th>Faixa</th>
+                </tr>
+              </thead>
+              <tbody>${domainRows}</tbody>
+            </table>
+          </div>
+          <div class="pdf-grid-2">
+            <div class="pdf-panel">
+              <div class="pdf-section-title">Leitura de TDAH</div>
+              <p class="pdf-body-copy">Perfil agregado atual: <span class="pdf-accent">${result.perfilTDAH}%</span>. Faixa: ${tdahRange.rotulo}. Essa leitura conversa com os domínios de desatencao, hiperatividade, impulsividade, funcao executiva e desregulacao emocional.</p>
+            </div>
+            <div class="pdf-panel">
+              <div class="pdf-section-title">Leitura de autismo</div>
+              <p class="pdf-body-copy">Perfil agregado atual: <span class="pdf-accent">${result.perfilAutista}%</span>. Faixa: ${autismRange.rotulo}. Essa leitura conversa com comunicacao social, reciprocidade, interesses, sensorialidade e camuflagem.</p>
+            </div>
+          </div>
+        `)}
+
+        ${renderPdfPageFrame(4, totalPages, "Sintese clinica", `
+          <div class="pdf-title-block">
+            <h2>Sintese clinica complementar TDAH</h2>
+            <p>Organizacao orientativa do raciocinio clinico complementar, sem substituir entrevista diagnostica.</p>
+          </div>
+          <div class="pdf-grid-2">
+            <div class="pdf-panel">
+              <div class="pdf-section-title">Parecer orientativo</div>
+              <p class="pdf-body-copy">${clinicalDecision.opinionTitle}</p>
+              <p class="pdf-body-copy">${clinicalDecision.nextStep}</p>
+            </div>
+            <div class="pdf-panel">
+              <div class="pdf-section-title">Evidencias estruturais</div>
+              <ul class="pdf-list">
+                <li>Desatencao atual acima do limiar: <span class="pdf-accent">${report.adultInattentionCount}</span></li>
+                <li>Hiperatividade/impulsividade acima do limiar: <span class="pdf-accent">${report.adultHyperImpCount}</span></li>
+                <li>Historico antes dos 12 anos: <span class="pdf-accent">${report.childhoodCount}/9</span></li>
+                <li>Prejuizo funcional: <span class="pdf-accent">${report.impairmentCount}</span> area(s)</li>
+                <li>Informante colateral: <span class="pdf-accent">${report.collateral ? "presente" : "ausente"}</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="pdf-grid-3">
+            <div class="pdf-note"><span>Validade</span><strong>${clinicalDecision.validityText}</strong></div>
+            <div class="pdf-note"><span>Consistencia</span><strong>${clinicalDecision.consistencyText}</strong></div>
+            <div class="pdf-note"><span>CAARS 2 / rule-out</span><strong>${caarsText}</strong></div>
+          </div>
+          <div class="pdf-panel">
+            <div class="pdf-section-title">Cautelas e limites</div>
+            <p class="pdf-body-copy">${cautionText}</p>
+            <p class="pdf-body-copy">DIVA-5 e CAARS 2 reais dependem de entrevista e normas licenciadas. Este motor organiza o raciocinio e a priorizacao de passos seguintes, mas nao substitui avaliacao profissional formal.</p>
+          </div>
+        `)}
+
+        ${renderPdfPageFrame(5, totalPages, "Encaminhamento", `
+          <div class="pdf-title-block">
+            <h2>Encaminhamento final e conduta sugerida</h2>
+            <p>Secao final voltada a proxima conversa clinica ou organizacao pessoal do caso.</p>
+          </div>
+          <div class="pdf-panel">
+            <div class="pdf-section-title">Proximos passos</div>
+            <ul class="pdf-list">
+              ${referralItems.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="pdf-grid-2">
+            <div class="pdf-panel">
+              <div class="pdf-section-title">Como levar este relatorio</div>
+              <ul class="pdf-list">
+                <li>Leve exemplos concretos de prejuizo funcional recente.</li>
+                <li>Leve informacoes de infancia, se possivel com apoio de familiar.</li>
+                <li>Leve historico de humor, ansiedade, sono, medicacoes e substancias.</li>
+              </ul>
+            </div>
+            <div class="pdf-panel">
+              <div class="pdf-section-title">Observacao final</div>
+              <p class="pdf-body-copy">A semantica usada aqui privilegia PT-BR e procura reduzir ambiguidades linguisticas. Ainda assim, qualquer conclusao clinica depende de entrevista, contexto e integracao de dados por profissional habilitado.</p>
+            </div>
+          </div>
+        `)}
+      `;
+    }
+
+    function renderPdfPageFrame(pageNumber, totalPages, sectionLabel, content) {
+      return `
+        <section class="pdf-page">
+          <div class="pdf-page-header">
+            <span>${sectionLabel}</span>
+            <span>Relatorio orientativo</span>
+          </div>
+          ${content}
+          <div class="pdf-page-footer">
+            <span>Autoavaliacao orientativa, nao clinica e nao diagnostica.</span>
+            <span>Pagina ${pageNumber} de ${totalPages}</span>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTopBar(label) {
+      return `
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-mark">◌</div>
+            <div class="brand-copy">
+              <strong>Quiz TDAH + Autismo</strong>
+              <span>${label}</span>
+            </div>
+          </div>
+          <div class="chip">Uso pessoal, nao comercial</div>
+        </header>
+      `;
+    }
+
+    function alphaHex(hexColor, alpha) {
+      const safeAlpha = Math.round(alpha * 255).toString(16).padStart(2, "0");
+      return hexColor + safeAlpha;
+    }
+  </script>
+</body>
+</html>
